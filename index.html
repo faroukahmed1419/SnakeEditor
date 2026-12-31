@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1c19">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Python Editor (Pyodide)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code&family=JetBrains+Mono&family=Source+Code+Pro&family=Roboto+Mono&family=Inconsolata&family=Ubuntu+Mono&family=Space+Mono&family=IBM+Plex+Mono&family=Cascadia+Code&family=Red+Hat+Mono&family=DM+Mono&family=Overpass+Mono&family=Anonymous+Pro&family=Cousine&family=Noto+Sans+Mono&family=Victor+Mono&family=Courier+Prime&family=Share+Tech+Mono&family=Azeret+Mono&family=Martian+Mono&family=Geist+Mono&display=swap">
+<style>
+:root{--bg:#272822;--bg2:#1b1c19;--key:#3a3b34;--key2:#2d2e29;--fg:#f8f8f2;--dim:#75715e;--g:#a6e22e;--p:#f92672;--sel:#49483e;--k:#f92672;--s:#e6db74;--n:#ae81ff;--c:#75715e;--t:#66d9ef;--f:#a6e22e;--a:#fd971f;--o:#f92672;--fs:15px;--ff:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+html,body{margin:0;height:100%;background:var(--bg2);color:var(--fg);font:14px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ic{display:block;pointer-events:none}
+#app,#ed,#gut,#top,#st,#kb,.tab{transition:background-color .35s,color .35s,border-color .35s}
+#app{height:var(--vh,100dvh);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#top{display:flex;align-items:flex-end;height:38px;flex:none;background:var(--bg2);position:relative}
+#top>button{width:36px;height:38px;color:var(--dim);transition:transform .15s,color .2s}
+#top>button:active{transform:scale(.8);color:var(--fg)}
+#tabs{flex:1;display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-end;height:38px}
+.tab{flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 12px;background:var(--key2);color:var(--dim);border-right:1px solid var(--bg2);white-space:nowrap;box-shadow:inset 0 0 0 var(--p);transition:box-shadow .3s,background-color .3s,color .3s}
+.tab.act{background:var(--bg);color:var(--fg);box-shadow:inset 0 2px 0 var(--p)}
+.tab.new{animation:tin .3s var(--ease)}
+.tab b{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+@keyframes tin{from{transform:translateY(100%);opacity:0}}
+#menu{position:absolute;left:4px;top:40px;z-index:30;background:var(--key);border-radius:8px;box-shadow:0 10px 28px #0009;min-width:210px;padding:4px 0;visibility:hidden;opacity:0;transform:scale(.88) translateY(-8px);transform-origin:top left;transition:opacity .2s,transform .25s var(--ease),visibility .2s}
+#menu.show{visibility:visible;opacity:1;transform:none}
+#menu button{display:block;width:100%;text-align:left;padding:11px 16px;font-size:15px;transition:background-color .15s,padding .15s}
+#menu button:active{background:var(--sel);padding-left:22px}
+#ed{flex:1;min-height:0;min-width:0;overflow:auto;display:flex;background:var(--bg);font:var(--fs)/1.5 var(--ff);font-variant-ligatures:none;-webkit-overflow-scrolling:touch}
+#gut{position:sticky;left:0;z-index:2;flex:none;background:var(--bg);color:var(--dim);text-align:right;white-space:pre;padding:6px 8px 80px 8px;border-right:1px solid var(--key2);min-width:38px}
+#gut b{color:var(--fg);font-weight:400}
+#code{margin:0;flex:1 0 auto;min-height:100%;padding:6px 14px 80px 10px;white-space:pre;font:inherit;font-variant-ligatures:none;tab-size:4;color:var(--fg)}
+#code.fade{animation:fade .3s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.k{color:var(--k)}.s{color:var(--s)}.n{color:var(--n)}.c{color:var(--c);font-style:italic}
+.t{color:var(--t);font-style:italic}.f{color:var(--f)}.a{color:var(--a)}.o{color:var(--o)}
+.sel{background:var(--sel)}
+.cur{display:inline-block;width:2px;height:1.25em;margin:0 -1px;background:var(--fg);vertical-align:text-bottom;animation:bl 1.1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.05}}
+#st{flex:none;display:flex;align-items:center;gap:14px;height:26px;padding:0 4px 0 12px;background:var(--bg2);color:var(--dim);font-size:12px;border-top:1px solid var(--key2)}
+#st span{white-space:nowrap}
+#pst{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#st button{width:40px;height:26px}
+#kb{flex:none;background:var(--bg2);padding:5px 3px 4px;max-height:400px;overflow:hidden;transition:max-height .35s var(--ease),padding .35s var(--ease),background-color .35s}
+#kb.hide{max-height:0;padding-top:0;padding-bottom:0}
+.kr{display:flex;gap:4px;margin-bottom:4px;touch-action:none}
+.kr.p{padding:0 5%}
+.kr button{flex:1;height:42px;border-radius:7px;background:var(--key);font-size:18px;transition:transform .09s,background-color .25s,color .25s}
+.kr .sp{flex:1.5;background:var(--key2);font-size:16px}
+.kr .sb{flex:5;font-size:13px;color:var(--dim)}
+.kr .ent{background:var(--g);color:#1b1c19}
+.tr button{height:34px;font-size:14px;background:var(--key2)}
+.sr{display:flex;gap:4px;overflow-x:auto;margin-bottom:4px;scrollbar-width:none;touch-action:pan-x}
+.sr button{flex:none;min-width:38px;height:34px;padding:0 9px;border-radius:7px;background:var(--key2);font:15px ui-monospace,monospace;transition:transform .09s,background-color .25s}
+.sr button.fn{font:13px system-ui;background:var(--key)}
+#kb button.dn{transform:scale(.9);background:color-mix(in srgb,var(--g) 55%,var(--key))!important}
+#kb button.on{background:var(--p);color:#fff;animation:pop .25s var(--ease)}
+#kb button.lock{background:var(--a);color:#1b1c19}
+@keyframes pop{50%{transform:scale(1.12)}}
+#toast{position:fixed;left:50%;bottom:30%;transform:translate(-50%,16px);background:#000d;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--ease);z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* sheets (settings / files / packages) */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg2);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);transform:translateY(100%);visibility:hidden;transition:transform .4s var(--ease),visibility .4s}
+.sheet.show{transform:none;visibility:visible}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 18px;font-size:19px;font-weight:600}
+.sh button{width:44px;height:44px;transition:transform .15s}
+.sh button:active{transform:rotate(90deg) scale(.85)}
+.sbody{flex:1;overflow:auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.sbody h3{font-size:13px;color:var(--dim);margin:20px 0 10px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.note{color:var(--dim);font-size:12.5px;line-height:1.5;margin:10px 0}
+#thg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{display:block;text-align:left;border-radius:12px;padding:12px;border:2px solid transparent;font-size:14px;transition:transform .2s var(--ease),border-color .25s}
+.th:active{transform:scale(.95)}
+.th.pick{border-color:var(--g);transform:scale(1.02)}
+.th i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+.fo{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px;border-radius:12px;background:var(--key2);margin-bottom:8px;border:2px solid transparent;font-size:15px;text-align:left;transition:transform .2s var(--ease),border-color .25s}
+.fo:active{transform:scale(.97)}
+.fo.pick{border-color:var(--g)}
+.fo small{color:var(--dim);font-size:13px}
+.sz{display:flex;align-items:center;gap:14px}
+.sz button{width:48px;height:44px;border-radius:12px;background:var(--key);font-size:22px;transition:transform .12s}
+.sz button:active{transform:scale(.85)}
+.in{width:100%;height:44px;border-radius:10px;border:1px solid var(--key);background:var(--key2);color:var(--fg);padding:0 12px;font:16px var(--ff);outline:0}
+.in:focus{border-color:var(--g)}
+.btn{height:44px;padding:0 14px;border-radius:10px;background:var(--key);font-size:14px;white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.94)}
+.btn.pri{background:var(--g);color:#1b1c19;font-weight:600}
+.btn:disabled{opacity:.5}
+.ir{display:flex;gap:8px;margin-top:6px}
+.tb{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tb .btn{height:38px;font-size:13px;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{height:30px;padding:0 11px;border-radius:15px;background:var(--key2);font-size:13px;color:var(--fg);border:1px solid var(--key)}
+.chip:active{background:var(--sel)}
+#plog{margin:10px 0 0;max-height:26dvh;overflow:auto;font:12.5px/1.5 var(--ff);white-space:pre-wrap;word-break:break-word;background:var(--key2);border-radius:10px;padding:8px 10px;-webkit-user-select:text;user-select:text}
+#plog:empty{display:none}
+.ok{color:var(--g)}.er{color:var(--p)}.dm{color:var(--dim)}
+.row{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 4px 0 10px;border-radius:10px;background:var(--key2);margin-bottom:6px}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.row small{color:var(--dim);font-size:12px;white-space:nowrap}
+.row .ib{width:40px;height:40px;color:var(--dim);flex:none}
+.row.fr{cursor:pointer}
+.row.fr:active{background:var(--sel)}
+.row svg{flex:none;color:var(--dim)}
+.row.dir svg{color:var(--a)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:8px;border-radius:10px;background:var(--key)}
+.acts .btn{height:34px;font-size:13px;background:var(--key2)}
+#crumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+#crumb .path{color:var(--dim);font-size:12.5px;word-break:break-all;flex-basis:100%}
+/* console */
+#con{flex:none;height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg2);border-top:1px solid var(--key2);transition:height .38s var(--ease)}
+#con.show{height:38dvh}
+#ch{flex:none;display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 4px 0 12px;color:var(--dim);font-size:12px}
+#ch button{width:32px;height:28px;color:var(--dim);transition:transform .15s}
+#ch button:active{transform:scale(.8)}
+#co{flex:1;margin:0;overflow:auto;padding:2px 12px 10px;font:13px/1.5 var(--ff);white-space:pre-wrap;word-break:break-word;color:var(--fg);-webkit-user-select:text;user-select:text}
+#co img{display:block;max-width:100%;background:#fff;border-radius:6px;margin:6px 0;-webkit-touch-callout:default}
+#cr{flex:none;display:flex;align-items:center;gap:6px;border-top:1px solid var(--key2);padding:0 6px 0 12px;height:40px;color:var(--g);font:13px var(--ff)}
+#ci{flex:1;min-width:0;height:36px;background:none;border:0;outline:0;color:var(--fg);font:16px var(--ff)}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+#main.rev{flex-direction:column-reverse}
+#main.rev #con{border-top:0;border-bottom:1px solid var(--key2)}
+#main.row{flex-direction:row}
+#main.row #con{height:auto;width:0;border-top:0;border-left:1px solid var(--key2);transition:width .38s var(--ease)}
+#main.row #con.show{width:46%}
+#main.full #con.show{flex:1;height:auto}
+#main.full:has(#con.show) #ed{display:none}
+#layg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ly{flex-direction:column;gap:6px;padding:10px 4px;border-radius:12px;background:var(--key2);border:2px solid transparent;font-size:12px;color:var(--fg)}
+.ly:active{transform:scale(.95)}
+.ly.pick{border-color:var(--g)}
+.ly svg{color:var(--dim)}.ly.pick svg{color:var(--g)}
+#thg{max-height:none}
+.runb{color:var(--g)!important}
+.runb.busy{animation:bl .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#sg{flex:none;display:none;gap:4px;padding:4px 3px 0;background:var(--bg2);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#sg.on{display:flex}
+#sg button{flex:none;height:32px;padding:0 11px;border-radius:7px;background:var(--key);font:14px var(--ff);color:var(--fg)}
+#sg b{color:var(--g);font-weight:400}
+#main.side #con{position:fixed;top:0;right:0;bottom:0;height:auto;width:min(88vw,440px);padding-top:env(safe-area-inset-top);transform:translateX(105%);transition:transform .38s var(--ease);z-index:40;border-left:1px solid var(--key2);box-shadow:-10px 0 30px #0007}
+#main.side #con.show{transform:none}
+#co canvas{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0}
+#co iframe{display:block;width:100%;height:320px;border:0;background:#fff;border-radius:6px;margin:6px 0}
+#sm{position:fixed;inset:0;z-index:90;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
+#sm.show{display:flex}
+#sm>div{background:var(--key);border-radius:14px;padding:18px;max-width:380px;width:100%}
+#sm p{margin:0 0 12px;line-height:1.5;font-size:14px}
+#sm .btn{width:100%;margin-top:8px;background:var(--key2)}
+#sm .btn.pri{background:var(--g)}
+</style></head><body>
+<div id="app">
+  <div id="top"><button data-a="menu" data-ic="menu"></button><div id="tabs"></div><button data-a="run" data-ic="run" class="runb"></button><button data-a="files" data-ic="folder"></button><button data-a="pkgs" data-ic="pkg"></button>
+    <div id="menu">
+      <button data-a="new">New Python file</button><button data-a="open">Open file…</button><button data-a="save">Save / download tab</button><button data-a="rename">Rename</button>
+      <button data-a="pkgs">Packages (pip)</button><button data-a="files">Files</button><button data-a="layout">Switch layout</button><button data-a="fsapp">Full screen</button><button data-a="settings">Settings</button>
+    </div>
+  </div>
+  <div id="main"><div id="ed"><div id="gut"></div><pre id="code"></pre></div>
+  <div id="con"><div id="ch"><span id="conL">Output</span><span><button id="conLay" data-ic="layout"></button><button id="conSide" data-ic="side"></button><button id="conClr" data-ic="trash"></button><button id="conX" data-ic="close"></button></span></div><pre id="co"></pre>
+    <div id="cr"><span>&gt;&gt;&gt;</span><input id="ci" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Python, or: pip install pkg"></div></div></div>
+  <div id="st"><span id="pos">Ln 1, Col 1</span><span id="sp">Spaces: 4</span><span id="pst">Python</span><button id="kt" data-ic="kbd"></button></div>
+  <div id="sg"></div>
+  <div id="kb"></div>
+</div>
+
+<div class="sheet" id="set"><div class="sh"><span>Settings</span><button id="sx" data-ic="close"></button></div>
+  <div class="sbody"><h3>Layout</h3><div id="layg"></div><h3>Theme</h3><div id="thg"></div><h3>Font</h3><div id="fl"></div><h3>Font size</h3><div class="sz"><button id="szm">−</button><span id="szv"></span><button id="szp">+</button></div>
+  <h3>Python</h3><div id="pyset"></div></div>
+</div>
+
+<div class="sheet" id="fil"><div class="sh"><span>Files</span><button id="fx" data-ic="close"></button></div>
+  <div class="sbody">
+    <div class="tb"><button class="btn" data-f="up"><span data-ic="upload"></span>Upload</button><button class="btn" data-f="url"><span data-ic="link"></span>From URL</button><button class="btn" data-f="nf"><span data-ic="file"></span>New file</button><button class="btn" data-f="nd"><span data-ic="folder"></span>New folder</button><button class="btn" data-f="zip"><span data-ic="zip"></span>Folder as .zip</button></div>
+    <div id="crumb"></div><div id="flist"></div>
+    <p class="note">Only the <b>/work</b> folder is saved between sessions (stored in this browser). Python's working directory is /work, so open("data.csv") finds files you upload here. Tap a file for options: open in editor, download, rename, delete, install .whl, extract .zip.</p>
+  </div>
+</div>
+
+<div class="sheet" id="pkg"><div class="sh"><span>Packages</span><button id="px" data-ic="close"></button></div>
+  <div class="sbody">
+    <div class="ir"><input class="in" id="pin" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="numpy pandas  ·  name==1.2  ·  wheel URL"><button class="btn pri" id="pgo">Install</button></div>
+    <div class="chips" id="chips"></div>
+    <pre id="plog"></pre>
+    <p class="note">Packages built for Pyodide (numpy, pandas, scipy, matplotlib, scikit-learn…) and any pure-Python package from PyPI work. Packages with C extensions that aren't built for Pyodide can't be installed. You can also install a .whl you uploaded in Files. Libraries are downloaded once and saved in your chosen storage (Settings → Storage); your installs are restored on the next launch.</p>
+    <h3><span>Installed</span><button class="chip" id="prf">Refresh</button></h3>
+    <input class="in" id="pfl" placeholder="Filter…" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:10px">
+    <div id="plist"></div>
+  </div>
+</div>
+
+<div id="sm"></div><div id="toast"></div>
+<input type="file" id="fnt" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="ff" multiple hidden><input type="file" id="fup" multiple hidden><input type="file" id="imp" accept=".zip" hidden>
+<script>
+const $=id=>document.getElementById(id);
+const ed=$('ed'),code=$('code'),gut=$('gut'),kbd=$('kb'),con=$('con'),co=$('co');
+const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+/* ---------- icons ---------- */
+const IC={menu:'M4 7h16M4 12h16M4 17h16',
+full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+kbd:'M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',
+close:'M6 6l12 12M18 6L6 18',run:'M6 4l14 8-14 8z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
+undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+shift:'M12 4l8 9h-5v7H9v-7H4z',bksp:'M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9l6 6M18 9l-6 6',enter:'M20 5v7a2 2 0 0 1-2 2H5M9 10l-4 4 4 4',
+folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+pkg:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+download:'M12 4v11M7 11l5 5 5-5M5 20h14',upload:'M12 16V5M7 9l5-5 5 5M5 20h14',
+link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+file:'M6 3h8l5 5v13H6zM14 3v5h5',zip:'M5 8h14v12H5zM3 4h18v4H3zM10 12h4',more:'M5 12h.01M12 12h.01M19 12h.01',layout:'M3 5h18v14H3zM3 12h18',side:'M3 5h18v14H3zM15 5v14'};
+const FILL=new Set(['run']);
+const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${FILL.has(n)&&0?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,e.closest('.tb')?16:21));
+/* ---------- themes & fonts ---------- */
+const TH={
+Monokai:{bg:'#272822',bg2:'#1b1c19',key:'#3a3b34',key2:'#2d2e29',fg:'#f8f8f2',dim:'#75715e',g:'#a6e22e',p:'#f92672',sel:'#49483e',k:'#f92672',s:'#e6db74',n:'#ae81ff',c:'#75715e',t:'#66d9ef',f:'#a6e22e',a:'#fd971f',o:'#f92672'},
+Dracula:{bg:'#282a36',bg2:'#1e1f29',key:'#44475a',key2:'#343746',fg:'#f8f8f2',dim:'#6272a4',g:'#50fa7b',p:'#ff79c6',sel:'#44475a',k:'#ff79c6',s:'#f1fa8c',n:'#bd93f9',c:'#6272a4',t:'#8be9fd',f:'#50fa7b',a:'#ffb86c',o:'#ff79c6'},
+'One Dark':{bg:'#282c34',bg2:'#21252b',key:'#3e4451',key2:'#2c313a',fg:'#abb2bf',dim:'#5c6370',g:'#98c379',p:'#e06c75',sel:'#3e4451',k:'#c678dd',s:'#98c379',n:'#d19a66',c:'#5c6370',t:'#e5c07b',f:'#61afef',a:'#d19a66',o:'#56b6c2'},
+Nord:{bg:'#2e3440',bg2:'#242933',key:'#434c5e',key2:'#3b4252',fg:'#d8dee9',dim:'#7b88a1',g:'#a3be8c',p:'#bf616a',sel:'#434c5e',k:'#81a1c1',s:'#a3be8c',n:'#b48ead',c:'#7b88a1',t:'#8fbcbb',f:'#88c0d0',a:'#d08770',o:'#81a1c1'},
+Solarized:{bg:'#002b36',bg2:'#00212b',key:'#0d4452',key2:'#073642',fg:'#93a1a1',dim:'#657b83',g:'#859900',p:'#dc322f',sel:'#0d4452',k:'#859900',s:'#2aa198',n:'#d33682',c:'#657b83',t:'#b58900',f:'#268bd2',a:'#cb4b16',o:'#859900'},
+Light:{bg:'#fafafa',bg2:'#e6e6e6',key:'#ffffff',key2:'#d4d4d4',fg:'#383a42',dim:'#8a8a8f',g:'#50a14f',p:'#e45649',sel:'#d0d8f0',k:'#a626a4',s:'#50a14f',n:'#986801',c:'#a0a1a7',t:'#c18401',f:'#4078f2',a:'#986801',o:'#0184bc'},'Tokyo Night':{bg:'#1a1b26',bg2:'#16161e',key:'#2f334d',key2:'#24283b',fg:'#c0caf5',dim:'#565f89',g:'#9ece6a',p:'#f7768e',sel:'#33467c',k:'#bb9af7',s:'#9ece6a',n:'#ff9e64',c:'#565f89',t:'#2ac3de',f:'#7aa2f7',a:'#e0af68',o:'#89ddff'},
+'Gruvbox':{bg:'#282828',bg2:'#1d2021',key:'#3c3836',key2:'#32302f',fg:'#ebdbb2',dim:'#928374',g:'#b8bb26',p:'#fb4934',sel:'#504945',k:'#fb4934',s:'#b8bb26',n:'#d3869b',c:'#928374',t:'#fabd2f',f:'#8ec07c',a:'#fe8019',o:'#83a598'},
+'Catppuccin':{bg:'#1e1e2e',bg2:'#181825',key:'#45475a',key2:'#313244',fg:'#cdd6f4',dim:'#6c7086',g:'#a6e3a1',p:'#f38ba8',sel:'#45475a',k:'#cba6f7',s:'#a6e3a1',n:'#fab387',c:'#6c7086',t:'#f9e2af',f:'#89b4fa',a:'#fab387',o:'#89dceb'},
+'GitHub Dark':{bg:'#0d1117',bg2:'#010409',key:'#21262d',key2:'#161b22',fg:'#c9d1d9',dim:'#8b949e',g:'#3fb950',p:'#f85149',sel:'#264f78',k:'#ff7b72',s:'#a5d6ff',n:'#79c0ff',c:'#8b949e',t:'#ffa657',f:'#d2a8ff',a:'#ffa657',o:'#ff7b72'},
+'Material Ocean':{bg:'#0f111a',bg2:'#090b10',key:'#1f2233',key2:'#181a29',fg:'#a6accd',dim:'#4b526d',g:'#c3e88d',p:'#ff5370',sel:'#292d3e',k:'#c792ea',s:'#c3e88d',n:'#f78c6c',c:'#676e95',t:'#ffcb6b',f:'#82aaff',a:'#f78c6c',o:'#89ddff'},
+'Night Owl':{bg:'#011627',bg2:'#010e1a',key:'#1d3b53',key2:'#0b2942',fg:'#d6deeb',dim:'#637777',g:'#addb67',p:'#ef5350',sel:'#1d3b53',k:'#c792ea',s:'#ecc48d',n:'#f78c6c',c:'#637777',t:'#82aaff',f:'#82aaff',a:'#f78c6c',o:'#7fdbca'},
+'Ayu Mirage':{bg:'#1f2430',bg2:'#171b24',key:'#343b4f',key2:'#272d3a',fg:'#cccac2',dim:'#707a8c',g:'#d5ff80',p:'#f28779',sel:'#33415e',k:'#ffad66',s:'#d5ff80',n:'#dfbfff',c:'#5c6773',t:'#73d0ff',f:'#ffd173',a:'#ffad66',o:'#f29e74'},
+'Rose Pine':{bg:'#191724',bg2:'#12101c',key:'#403d52',key2:'#26233a',fg:'#e0def4',dim:'#6e6a86',g:'#9ccfd8',p:'#eb6f92',sel:'#403d52',k:'#31748f',s:'#f6c177',n:'#c4a7e7',c:'#6e6a86',t:'#9ccfd8',f:'#ebbcba',a:'#f6c177',o:'#eb6f92'},
+'Synthwave':{bg:'#262335',bg2:'#1a1726',key:'#3b3253',key2:'#2e2a45',fg:'#ffffff',dim:'#848bbd',g:'#72f1b8',p:'#fe4450',sel:'#463465',k:'#fede5d',s:'#ff8b39',n:'#f97e72',c:'#848bbd',t:'#36f9f6',f:'#36f9f6',a:'#ff8b39',o:'#fede5d'},
+'Everforest':{bg:'#2d353b',bg2:'#232a2e',key:'#3d484d',key2:'#343f44',fg:'#d3c6aa',dim:'#859289',g:'#a7c080',p:'#e67e80',sel:'#475258',k:'#e67e80',s:'#a7c080',n:'#d699b6',c:'#859289',t:'#dbbc7f',f:'#83c092',a:'#e69875',o:'#7fbbb3'},
+'Palenight':{bg:'#292d3e',bg2:'#1c1f2b',key:'#444267',key2:'#34324a',fg:'#a6accd',dim:'#676e95',g:'#c3e88d',p:'#ff5370',sel:'#444267',k:'#c792ea',s:'#c3e88d',n:'#f78c6c',c:'#676e95',t:'#ffcb6b',f:'#82aaff',a:'#f78c6c',o:'#89ddff'},
+'OLED Black':{bg:'#000000',bg2:'#000000',key:'#1c1c1e',key2:'#121212',fg:'#e6e6e6',dim:'#6b6b6b',g:'#a6e22e',p:'#f92672',sel:'#2a2a2a',k:'#f92672',s:'#e6db74',n:'#ae81ff',c:'#6b6b6b',t:'#66d9ef',f:'#a6e22e',a:'#fd971f',o:'#f92672'},
+'GitHub Light':{bg:'#ffffff',bg2:'#f0f2f5',key:'#ffffff',key2:'#e1e4e8',fg:'#24292f',dim:'#6e7781',g:'#1a7f37',p:'#cf222e',sel:'#ddf4ff',k:'#cf222e',s:'#0a3069',n:'#0550ae',c:'#6e7781',t:'#953800',f:'#8250df',a:'#953800',o:'#0550ae'},
+'Solarized Light':{bg:'#fdf6e3',bg2:'#eee8d5',key:'#f8f1dc',key2:'#e4ddc4',fg:'#586e75',dim:'#93a1a1',g:'#859900',p:'#dc322f',sel:'#e0dac0',k:'#859900',s:'#2aa198',n:'#d33682',c:'#93a1a1',t:'#b58900',f:'#268bd2',a:'#cb4b16',o:'#859900'},
+'Catppuccin Latte':{bg:'#eff1f5',bg2:'#e6e9ef',key:'#ffffff',key2:'#ccd0da',fg:'#4c4f69',dim:'#8c8fa1',g:'#40a02b',p:'#d20f39',sel:'#bcc0cc',k:'#8839ef',s:'#40a02b',n:'#fe640b',c:'#9ca0b0',t:'#df8e1d',f:'#1e66f5',a:'#fe640b',o:'#04a5e5'}};
+const FONTS={'System':'ui-monospace,"SF Mono",Menlo,Consolas,monospace','JetBrains Mono':'"JetBrains Mono",monospace','Fira Code':'"Fira Code",monospace','Source Code Pro':'"Source Code Pro",monospace','Roboto Mono':'"Roboto Mono",monospace','Courier New':'"Courier New",Courier,monospace'};
+for(const n of ['Inconsolata','Ubuntu Mono','Space Mono','IBM Plex Mono','Cascadia Code','Red Hat Mono','DM Mono','Overpass Mono','Anonymous Pro','Cousine','Noto Sans Mono','Victor Mono','Courier Prime','Share Tech Mono','Azeret Mono','Martian Mono','Geist Mono'])FONTS[n]='"'+n+'",monospace';
+FONTS['Monospace (device)']='monospace';
+/* custom fonts uploaded by the user (kept in localStorage as base64) */
+let CF=[];try{CF=JSON.parse(localStorage.getItem('py_fonts'))||[]}catch(e){}
+const b64u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const u64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+CF.forEach((f,i)=>{FONTS['★ '+f.n]='"cf'+i+'",monospace';try{const ff=new FontFace('cf'+i,b64u(f.b));ff.load().then(x=>{document.fonts.add(x);if(typeof tabs!=='undefined'&&tabs){meas();render()}}).catch(()=>{})}catch(e){}});
+let S={lay:'auto',theme:'Monokai',font:'System',size:15,pre:true,auto:true,ai:true,rs:true,keep:false,cc:true,pk:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('py_set')))}catch(e){}
+if(!TH[S.theme])S.theme='Monokai';if(!FONTS[S.font])S.font='System';if(!Array.isArray(S.pk))S.pk=[];
+const R=document.documentElement.style;
+function saveS(){try{localStorage.setItem('py_set',JSON.stringify(S))}catch(e){}}
+function applyTheme(){for(const k in TH[S.theme])R.setProperty('--'+k,TH[S.theme][k]);document.querySelector('meta[name=theme-color]').content=TH[S.theme].bg2}
+function applyFont(){
+  R.setProperty('--ff',FONTS[S.font]);R.setProperty('--fs',S.size+'px');$('szv').textContent=S.size+' px';
+  const done=()=>{meas();if(tabs)render()};
+  (document.fonts?document.fonts.load(S.size+'px '+FONTS[S.font]):Promise.resolve()).catch(()=>{}).then(done);done();
+}
+const TGL=[['pre','Preload Python on launch','Loads Python from your chosen storage when the app opens'],
+['auto','Auto-load packages from imports','numpy, pandas, matplotlib… are loaded when your code imports them'],
+['ai','Auto-install missing modules (pip)','Other imports are fetched from PyPI before running'],
+['rs','Restore my installed packages','Re-installs packages you added with pip at every launch'],
+['keep','Keep variables between runs','Run reuses the same namespace as the >>> prompt'],
+['cc','Clear output on every run','']];
+function buildSettings(){
+  $('layg').innerHTML=LAYS.map(([k,l])=>`<button class="ly${k===S.lay?' pick':''}" data-ly="${k}">${lp(k)}<span>${l}</span></button>`).join('');
+  $('thg').innerHTML=Object.keys(TH).map(n=>{const v=TH[n];return `<button class="th${n===S.theme?' pick':''}" data-th="${n}" style="background:${v.bg};color:${v.fg}"><i style="background:${v.k}"></i><i style="background:${v.s}"></i><i style="background:${v.f}"></i><i style="background:${v.n}"></i><div style="margin-top:9px">${n}</div></button>`}).join('');
+  $('fl').innerHTML=Object.keys(FONTS).map(n=>`<button class="fo${n===S.font?' pick':''}" data-ff="${n}" style="font-family:${FONTS[n]}"><span>${n}</span><small>print("hi")</small></button>`).join('')+`<button class="fo" data-addfont="1"><span>+ Add a font file<br><small>.ttf .otf .woff .woff2 from your device</small></span></button>`+(CF.length?`<button class="fo" data-rmfont="1"><span>Remove my custom fonts<br><small>${esc(CF.map(f=>f.n).join(', '))}</small></span></button>`:'');
+  $('pyset').innerHTML=TGL.map(([k,l,d])=>`<button class="fo${S[k]?' pick':''}" data-tg="${k}"><span>${l}${d?'<br><small>'+d+'</small>':''}</span><small>${S[k]?'On':'Off'}</small></button>`).join('')
+   +`<h3>Maintenance</h3><button class="fo" data-do="restart"><span>Restart Python<br><small>Fresh interpreter (installed packages are restored)</small></span></button>`
+   +`<button class="fo" data-do="forget"><span>Forget my package list<br><small>${S.pk.length} saved: ${esc(S.pk.join(', ')||'none')}</small></span></button>`
+   +`<button class="fo" data-do="wipe"><span>Delete all files in /work<br><small>Removes the saved files from this browser</small></span></button>`+storeUI();
+}
+$('thg').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;saveS();applyTheme();buildSettings()};
+$('fl').onclick=e=>{
+  if(e.target.closest('[data-addfont]'))return $('fnt').click();
+  if(e.target.closest('[data-rmfont]')){if(!confirm('Remove custom fonts?'))return;CF=[];try{localStorage.removeItem('py_fonts')}catch(x){}S.font='System';saveS();toast('Removed. Reload to finish.');setTimeout(()=>location.reload(),700);return}
+  const b=e.target.closest('[data-ff]');if(!b)return;S.font=b.dataset.ff;saveS();applyFont();buildSettings()};
+$('szm').onclick=()=>{S.size=Math.max(10,S.size-1);saveS();applyFont()};
+$('szp').onclick=()=>{S.size=Math.min(26,S.size+1);saveS();applyFont()};
+$('sx').onclick=()=>$('set').classList.remove('show');
+$('pyset').onclick=async e=>{
+  const t=e.target.closest('[data-tg]');
+  if(t){const k=t.dataset.tg;S[k]=!S[k];saveS();buildSettings();if(k==='pre'&&S.pre)ensurePy().catch(()=>{});return}
+  const d=e.target.closest('[data-do]');if(!d)return;
+  if(d.dataset.do==='restart'){restartPy()}
+  else if(d.dataset.do==='store'){const o={h:SD.h,dir:SD.dir,mode:SD.mode};SD.ready=false;SD.h=null;needStore().then(()=>{buildSettings();toast('Storage updated')}).catch(()=>{Object.assign(SD,o,{ready:true})})}
+  else if(d.dataset.do==='exp'){try{await exportStore()}catch(x){toast(x.message)}}
+  else if(d.dataset.do==='imp'){$('imp').click()}
+  else if(d.dataset.do==='clear'){if(confirm('Delete the downloaded Python runtime and libraries? They will be downloaded again.')){await sClear();toast('Deleted');buildSettings()}}
+  else if(d.dataset.do==='forget'){S.pk=[];saveS();buildSettings();toast('Package list cleared')}
+  else if(d.dataset.do==='wipe'){
+    if(!confirm('Delete ALL files in /work?'))return;
+    try{await ensurePy();for(const e2 of fsList('/work'))rmrf(e2.p);syncSoon();toast('/work is empty now')}catch(x){toast(x.message)}}
+};
+
+/* ---------- layouts ---------- */
+const LAYS=[['auto','Auto'],['col','Stacked'],['rev','Output on top'],['row','Side by side'],['full','Output full'],['side','Sidebar']];
+function lp(k){
+  const r=(x,y,w,h,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${o?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" ${o?'opacity=".45"':''}/>`;
+  const B={col:r(2,2,36,15)+r(2,20,36,10,1),rev:r(2,2,36,10,1)+r(2,15,36,15),row:r(2,2,20,28)+r(25,2,13,28,1),full:r(2,2,36,28,1)+'<path d="M12 11h16M12 16h16M12 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    auto:r(2,2,24,12)+r(2,17,24,8,1)+r(28,2,10,23,1),side:r(2,2,36,28)+r(22,2,16,28,1)};
+  return `<svg width="44" height="34" viewBox="0 0 40 32">${B[k]}</svg>`;
+}
+function applyLayout(){
+  let k=S.lay;if(k==='auto')k=(innerWidth>=640&&innerWidth>innerHeight*1.15)?'row':'col';
+  $('main').className=k==='col'?'':k;
+  setTimeout(()=>{meas();render()},420);
+}
+function cycleLayout(){const i=LAYS.findIndex(x=>x[0]===S.lay);const n=LAYS[(i+1)%LAYS.length];S.lay=n[0];saveS();applyLayout();toast('Layout: '+n[1])}
+$('layg').onclick=e=>{const b=e.target.closest('[data-ly]');if(!b)return;S.lay=b.dataset.ly;saveS();applyLayout();buildSettings()};
+$('conLay').onclick=cycleLayout;
+$('fnt').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const u=new Uint8Array(await f.arrayBuffer()),n=f.name.replace(/\.[^.]+$/,'');
+    const i=CF.length,ff=new FontFace('cf'+i,u);await ff.load();document.fonts.add(ff);
+    CF.push({n,b:u64(u)});FONTS['★ '+n]='"cf'+i+'",monospace';
+    try{localStorage.setItem('py_fonts',JSON.stringify(CF))}catch(x){toast('Font loaded for this session only (too large to save)',2800)}
+    S.font='★ '+n;saveS();applyFont();buildSettings();
+  }catch(x){toast('Not a valid font file')}
+};
+const SAMPLE=`# Welcome! Imports are detected and installed automatically.
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(0, 2 * np.pi, 200)
+plt.plot(x, np.sin(x), label="sin")
+plt.plot(x, np.cos(x), label="cos")
+plt.legend()
+plt.title("Hello from Pyodide")
+plt.show()   # figures appear in the output panel (tap one to save it)
+
+# Files in the current folder (/work) are kept between sessions
+with open("notes.txt", "w") as f:
+    f.write("saved by Python\\n")
+print(open("notes.txt").read())
+`;
+const PYS=`# Install any pure-Python package from PyPI (top-level await works)
+import micropip
+await micropip.install("tabulate")
+
+from tabulate import tabulate
+print(tabulate([["Cat", 4], ["Dog", 4], ["Bird", 2]], headers=["Animal", "Legs"]))
+
+# Download a file from the web into /work (the site must allow CORS)
+# from pyodide.http import pyfetch
+# r = await pyfetch("https://raw.githubusercontent.com/user/repo/main/data.csv")
+# open("data.csv", "wb").write(await r.bytes())
+`;
+/* ---------- state ---------- */
+let tabs,ai=0,selMode=false,layer=false,shift=0,st=0,clip='',lt=0,lo=-9,cw=9,lh=22;
+try{const j=JSON.parse(localStorage.getItem('py_ed'));if(j&&j.tabs.length){tabs=j.tabs.map(d=>({...d,a:null,u:[],r:[]}));ai=Math.min(j.ai||0,tabs.length-1)}}catch(e){}
+if(!tabs)tabs=[{n:'main.py',t:SAMPLE,c:0,a:null,u:[],r:[]},{n:'pip_demo.py',t:PYS,c:0,a:null,u:[],r:[]}];
+const T=()=>tabs[ai];
+const IU=()=>4;
+let sv;function persist(){clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem('py_ed',JSON.stringify({ai,tabs:tabs.map(d=>({n:d.n,t:d.t,c:d.c,m:d.m}))}))}catch(e){}},400)}
+function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms||1800)}
+function flash(){code.classList.remove('fade');void code.offsetWidth;code.classList.add('fade')}
+/* ---------- Python highlighting ---------- */
+const PKW=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' '));
+const PBI=new Set('print len range int float str bool list dict set tuple sum min max abs round sorted reversed enumerate zip map filter any all isinstance type input repr ord chr pow divmod self cls super object open Exception ValueError TypeError KeyError IndexError'.split(' '));
+function tok(t){
+  const re=/(#[^\n]*)|([rRbBfFuU]{0,2}(?:'''[\s\S]*?(?:'''|$)|"""[\s\S]*?(?:"""|$)|'(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?))|(@\w+)|(\b0[xX][\da-fA-F]+\b|\b\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  const out=[];let m;
+  while((m=re.exec(t))){
+    const s=m.index,e=re.lastIndex;let c='';
+    if(m[1])c='c';else if(m[2])c='s';else if(m[3])c='a';else if(m[4])c='n';
+    else if(m[5]){const w=m[5],pv=t.slice(Math.max(0,s-8),s);
+      c=PKW.has(w)?'k':/(^|\s)def\s+$/.test(pv)?'f':/(^|\s)class\s+$/.test(pv)?'t':PBI.has(w)?'t':/^[A-Z]/.test(w)?'t':t[e]==='('?'f':''}
+    else if(/[-+*\/%=<>!&|^~:]/.test(m[6]))c='o';
+    const l=out[out.length-1];
+    if(c===''&&l&&l[0]===''&&l[2]===s)l[2]=e;else out.push([c,s,e]);
+  }
+  return out;
+}
+/* ---------- render ---------- */
+function render(){
+  const d=T(),t=d.t,c=d.c;let s0=-1,s1=-1;
+  if(d.a!=null&&d.a!==c){s0=Math.min(d.a,c);s1=Math.max(d.a,c)}
+  const pts=[c];if(s0>=0)pts.push(s0,s1);
+  let h='',cd=false;
+  for(const [k,s,e] of tok(t)){
+    let p=s;const cuts=pts.filter(x=>x>s&&x<e).sort((a,b)=>a-b);cuts.push(e);
+    for(const q of cuts){
+      if(!cd&&c===p){h+='<i class="cur"></i>';cd=true}
+      h+=`<span class="${k}${s0>=0&&p>=s0&&q<=s1?' sel':''}">${esc(t.slice(p,q))}</span>`;p=q;
+    }
+  }
+  if(!cd)h+='<i class="cur"></i>';
+  code.innerHTML=h;
+  const L=t.split('\n'),[l,col]=lc(t,c);
+  gut.innerHTML=L.map((_,i)=>i===l?`<b>${i+1}</b>`:i+1).join('\n');
+  $('pos').textContent=`Ln ${l+1}, Col ${col+1}`+(s0>=0?` (${s1-s0} sel)`:'');
+  const cu=code.querySelector('.cur'),a=cu.getBoundingClientRect(),b=ed.getBoundingClientRect(),gw=gut.offsetWidth;
+  if(a.bottom>b.bottom-8)ed.scrollTop+=a.bottom-b.bottom+36;
+  if(a.top<b.top)ed.scrollTop-=b.top-a.top+36;
+  if(a.right>b.right-8)ed.scrollLeft+=a.right-b.right+50;
+  if(a.left<b.left+gw)ed.scrollLeft-=b.left+gw-a.left+50;
+  suggest();
+}
+const ls=(t,i)=>i?t.lastIndexOf('\n',i-1)+1:0;
+const lc=(t,i)=>[t.slice(0,i).split('\n').length-1,i-ls(t,i)];
+function changed(){const d=T();d.m=true;render();rtabs();persist()}
+function rtabs(nw){
+  $('tabs').innerHTML=tabs.map((d,i)=>`<div class="tab${i===ai?' act':''}${nw&&i===tabs.length-1?' new':''}" data-i="${i}">${esc(d.n)}${d.m?' ●':''}<b data-x="${i}">${ic('close',13)}</b></div>`).join('');
+  const a=$('tabs').querySelector('.act');if(a)a.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+/* ---------- editing ---------- */
+function snap(){const d=T();d.u.push([d.t,d.c]);if(d.u.length>200)d.u.shift();d.r=[]}
+function rep(s,e,str,nc){const d=T();snap();d.t=d.t.slice(0,s)+str+d.t.slice(e);d.c=nc??s+str.length;d.a=null;changed()}
+function rg(){const d=T();return d.a==null?[d.c,d.c]:[Math.min(d.a,d.c),Math.max(d.a,d.c)]}
+function mv(n){const d=T();if(selMode){if(d.a==null)d.a=d.c}else d.a=null;d.c=Math.max(0,Math.min(d.t.length,n));render();persist()}
+function type(ch){
+  const d=T(),[s,e]=rg(),t=d.t,P={'(':')','[':']','{':'}'};
+  if(s===e){
+    const nx=t[s];
+    if(ch.length===1){
+      if(')]}'.includes(ch)&&nx===ch)return mv(s+1);
+      if(P[ch])return rep(s,s,ch+P[ch],s+1);
+      if(ch==="'"||ch==='"'){if(nx===ch)return mv(s+1);if(!/[\w$]/.test(t[s-1]||''))return rep(s,s,ch+ch,s+1)}
+    }
+  }else if(P[ch]||ch==='"'||ch==="'"){
+    return rep(s,e,ch+t.slice(s,e)+(P[ch]||ch),s+1+(e-s));
+  }
+  rep(s,e,ch);
+}
+function enter(){
+  const d=T(),[s,e]=rg(),t=d.t,ind=t.slice(ls(t,s),s).match(/^ */)[0],pv=t[s-1]||'',nx=t[e]||'';
+  const op=pv&&'{(['.includes(pv),u=' '.repeat(IU());
+  if(op&&nx&&'{(['.indexOf(pv)===')]}'.indexOf(nx))return rep(s,e,'\n'+ind+u+'\n'+ind,s+1+ind.length+u.length);
+  const colon=/:\s*$/.test(t.slice(ls(t,s),s));
+  rep(s,e,'\n'+ind+((op||colon)?u:''));
+}
+function bs(){
+  const d=T(),[s,e]=rg(),t=d.t;
+  if(s!==e)return rep(s,e,'');if(!s)return;
+  const M={'(':')','[':']','{':'}','"':'"',"'":"'"};
+  if(t[s]&&M[t[s-1]]===t[s])return rep(s-1,s+1,'');
+  const a=ls(t,s),u=IU();if(s>a&&/^ +$/.test(t.slice(a,s))&&(s-a)%u===0)return rep(s-u,s,'');
+  rep(s-1,s,'');
+}
+function vert(k){
+  const t=T().t,L=t.split('\n'),[l,c]=lc(t,T().c),n=l+k;
+  if(n<0)return mv(0);if(n>=L.length)return mv(t.length);
+  let o=0;for(let i=0;i<n;i++)o+=L[i].length+1;mv(o+Math.min(c,L[n].length));
+}
+function horiz(k){const d=T();if(!selMode&&d.a!=null&&d.a!==d.c){const[s,e]=rg();return mv(k<0?s:e)}mv(d.c+k)}
+async function copy(cut){const[s,e]=rg();if(s===e)return toast('Nothing selected');clip=T().t.slice(s,e);try{await navigator.clipboard.writeText(clip)}catch(x){}toast(cut?'Cut':'Copied');if(cut)rep(s,e,'')}
+async function paste(){let x=clip;try{x=(await navigator.clipboard.readText())||clip}catch(e){}if(x){const[s,e]=rg();rep(s,e,x.replace(/\r\n?/g,'\n'))}}
+function undo(){const d=T(),p=d.u.pop();if(!p)return;d.r.push([d.t,d.c]);d.t=p[0];d.c=p[1];d.a=null;changed()}
+function redo(){const d=T(),p=d.r.pop();if(!p)return;d.u.push([d.t,d.c]);d.t=p[0];d.c=p[1];d.a=null;changed()}
+/* ---------- tap to place cursor ---------- */
+function meas(){
+  const s=document.createElement('span');s.style.cssText='position:absolute;visibility:hidden;white-space:pre';s.textContent='0'.repeat(20);
+  code.appendChild(s);cw=s.getBoundingClientRect().width/20||9;s.remove();
+  lh=parseFloat(getComputedStyle(code).lineHeight)||S.size*1.5;
+}
+ed.addEventListener('click',ev=>{
+  const r=code.getBoundingClientRect(),cs=getComputedStyle(code),d=T(),L=d.t.split('\n');
+  const y=ev.clientY-r.top-parseFloat(cs.paddingTop),x=ev.clientX-r.left-parseFloat(cs.paddingLeft);
+  const l=Math.max(0,Math.min(L.length-1,Math.floor(y/lh))),c=Math.max(0,Math.min(L[l].length,Math.round(x/cw)));
+  let o=c;for(let i=0;i<l;i++)o+=L[i].length+1;
+  const now=Date.now();
+  if(now-lt<320&&Math.abs(o-lo)<3){
+    const t=d.t;let s=o,e=o;while(s>0&&/[\w$]/.test(t[s-1]))s--;while(e<t.length&&/[\w$]/.test(t[e]))e++;
+    if(e>s){d.a=s;d.c=e;render();lt=0;return}
+  }
+  lt=now;lo=o;selMode?mv(o):(d.a=null,d.c=o,render(),persist());
+});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,#co,#plog'))e.preventDefault()});
+/* ---------- custom keyboard ---------- */
+const TOOLS=['Tab','◀','▲','▼','▶','Sel','All','↶','↷'];
+const SYMS='{}()[];:.,\'"=+-*/<>!?&|_$@#%^~\\`'.split('');
+const FN=['Copy','Cut','Paste','Home','End'];
+const SN=['def ','self','import ','return ','if ','for ','in ','print('];
+const KL={'◀':'left','▶':'right','▲':'up','▼':'down','↶':'undo','↷':'redo','⇧':'shift','⌫':'bksp','↵':'enter'};
+const lab=k=>KL[k]?ic(KL[k],'⇧⌫↵'.includes(k)?22:18):esc(k);
+function buildKB(){
+  const rows=layer?['1234567890','-/:;()$&@"',".,?!'_\\|⌫"]:['qwertyuiop','asdfghjkl','⇧zxcvbnm⌫'];
+  let h=`<div class="kr tr">${TOOLS.map(k=>`<button data-k="${k}" class="${k==='Sel'&&selMode?'on':''}">${lab(k)}</button>`).join('')}</div>`;
+  h+=`<div class="sr">${FN.map(k=>`<button class="fn" data-k="${k}">${k}</button>`).join('')}${SN.map(k=>`<button class="fn" data-k="${esc(k)}">${esc(k.trim())}</button>`).join('')}${SYMS.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
+  rows.forEach((r,i)=>{
+    h+=`<div class="kr${!layer&&i===1?' p':''}">`;
+    for(const k of r){
+      const sp=k==='⇧'||k==='⌫';
+      h+=`<button data-k="${esc(k)}" class="${sp?'sp':''}${k==='⇧'&&shift?(shift===2?' lock':' on'):''}">${!layer&&shift&&/[a-z]/.test(k)?k.toUpperCase():lab(k)}</button>`;
+    }
+    h+='</div>';
+  });
+  h+=`<div class="kr"><button data-k="L" class="sp">${layer?'ABC':'123'}</button><button data-k=",">,</button><button data-k=" " class="sb">space</button><button data-k=".">.</button><button data-k="↵" class="sp ent">${lab('↵')}</button></div>`;
+  kbd.innerHTML=h;
+}
+function hit(k){
+  if(navigator.vibrate)navigator.vibrate(6);
+  switch(k){
+    case '⇧':{const n=Date.now();shift=n-st<350?2:(shift?0:1);st=n;return buildKB()}
+    case 'L':layer=!layer;return buildKB();
+    case '⌫':return bs();case '↵':return enter();case 'Tab':return type(' '.repeat(IU()));
+    case '◀':return horiz(-1);case '▶':return horiz(1);case '▲':return vert(-1);case '▼':return vert(1);
+    case 'Home':return mv(ls(T().t,T().c));
+    case 'End':{const t=T().t,i=t.indexOf('\n',T().c);return mv(i<0?t.length:i)}
+    case 'Sel':selMode=!selMode;if(!selMode)T().a=null;buildKB();return render();
+    case 'All':T().a=0;T().c=T().t.length;return render();
+    case 'Copy':return copy();case 'Cut':return copy(true);case 'Paste':return paste();
+    case '↶':return undo();case '↷':return redo();
+    case 'print(':type('print');return type('(');
+  }
+  if(k.length>1){const[s,e]=rg();return rep(s,e,k)}
+  let ch=k;if(!layer&&shift&&/^[a-z]$/.test(k))ch=k.toUpperCase();
+  type(ch);
+  if(shift===1){shift=0;buildKB()}
+}
+let rt,ri;
+kbd.addEventListener('pointerdown',ev=>{
+  const b=ev.target.closest('button');if(!b||b.closest('.sr'))return;
+  ev.preventDefault();b.classList.add('dn');const k=b.dataset.k;hit(k);
+  if('⌫◀▶▲▼'.includes(k))rt=setTimeout(()=>{ri=setInterval(()=>hit(k),55)},380);
+});
+kbd.addEventListener('click',ev=>{const b=ev.target.closest('.sr button');if(b)hit(b.dataset.k)});
+const stop=()=>{clearTimeout(rt);clearInterval(ri);kbd.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'))};
+['pointerup','pointercancel'].forEach(e=>addEventListener(e,stop));
+$('kt').onclick=()=>{kbd.classList.toggle('hide');setTimeout(render,380)};
+/* ---------- tabs ---------- */
+function newTab(n,t){tabs.push({n,t,c:0,a:null,u:[],r:[]});ai=tabs.length-1;render();rtabs(true);flash();persist()}
+function closeTab(i){
+  if(tabs[i].m&&!confirm('Close "'+tabs[i].n+'" without saving?'))return;
+  if(tabs.length===1)tabs[0]={n:'untitled.py',t:'',c:0,a:null,u:[],r:[]};
+  else{tabs.splice(i,1);ai=Math.min(ai,tabs.length-1)}
+  render();rtabs();flash();persist();
+}
+$('tabs').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(x)return closeTab(+x.dataset.x);
+  const t=e.target.closest('[data-i]');if(t&&+t.dataset.i!==ai){ai=+t.dataset.i;render();rtabs();flash();persist()}
+});
+const isBin=b=>{const n=Math.min(b.length,4000);for(let i=0;i<n;i++)if(b[i]===0)return true;return false};
+$('ff').onchange=async e=>{
+  for(const f of e.target.files){
+    const b=new Uint8Array(await f.arrayBuffer());
+    if(isBin(b)){
+      try{await ensurePy();py.FS.writeFile('/work/'+f.name,b);syncSoon();toast(f.name+' is binary, added to Files (/work)',2600)}catch(x){toast('Could not add '+f.name+': '+x.message,2600)}
+      continue}
+    let t=new TextDecoder().decode(b).replace(/\r\n?/g,'\n');if(/\.py$/i.test(f.name))t=t.replace(/\t/g,'    ');
+    newTab(f.name,t);
+  }
+  e.target.value='';
+};
+function dl(name,data,type){
+  const b=new Blob([data],{type:type||'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+}
+async function save(){
+  const d=T(),blob=new Blob([d.t],{type:'text/plain'});
+  if(window.showSaveFilePicker){
+    try{const h=await showSaveFilePicker({suggestedName:d.n});const w=await h.createWritable();await w.write(blob);await w.close();d.n=h.name;d.m=false;rtabs();persist();return toast('Saved')}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  dl(d.n,blob,'text/plain');d.m=false;rtabs();persist();toast('Saved: '+d.n);
+}
+/* ---------- fullscreen ---------- */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const reqFS=el=>(el.requestFullscreen||el.webkitRequestFullscreen)?(el.requestFullscreen||el.webkitRequestFullscreen).call(el):null;
+const exitFS=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+function fsApp(){if(fsEl())exitFS();else if(!reqFS(document.documentElement))toast('Not supported here. On iPhone use Add to Home Screen.',2600)}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{meas();render()},150)));
+/* ---------- menu ---------- */
+function act(a){
+  $('menu').classList.remove('show');
+  switch(a){
+    case 'new':return newTab('untitled.py','');
+    case 'run':return run();
+    case 'open':return $('ff').click();
+    case 'save':return save();
+    case 'rename':{const n=prompt('File name',T().n);if(n){T().n=n;render();rtabs();persist()}return}
+    case 'files':return openFiles();
+    case 'pkgs':return openPkgs();
+    case 'layout':return cycleLayout();
+    case 'fsapp':return fsApp();
+    case 'settings':buildSettings();return $('set').classList.add('show');
+  }
+}
+$('top').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  b.dataset.a==='menu'?$('menu').classList.toggle('show'):act(b.dataset.a);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,[data-a=menu]'))$('menu').classList.remove('show')},true);
+/* =====================================================================
+   Pyodide: full CPython in the browser
+   ===================================================================== */
+const PYV='0.26.4',PYO='https://cdn.jsdelivr.net/pyodide/v'+PYV+'/full/';
+let py=null,pyoP=null,restoreP=null,pyState='idle',pyVer='',gl=null,H=null,idb=false,busy=false,netDone=false;
+const PIPMAP={PIL:'pillow',sklearn:'scikit-learn',yaml:'pyyaml',bs4:'beautifulsoup4',cv2:'opencv-python',dateutil:'python-dateutil',skimage:'scikit-image',Crypto:'pycryptodome',serial:'pyserial',docx:'python-docx',dotenv:'python-dotenv',attr:'attrs',jwt:'pyjwt',OpenSSL:'pyopenssl',google:'protobuf'};
+const HELP=`import sys, os, io, base64, warnings
+if '/work' not in sys.path: sys.path.insert(0, '/work')
+os.environ['MPLBACKEND'] = 'Agg'
+warnings.filterwarnings('ignore', message='.*non-interactive.*')
+
+def _purge():
+    for k, m in list(sys.modules.items()):
+        f = getattr(m, '__file__', None)
+        if isinstance(f, str) and f.startswith('/work/'):
+            sys.modules.pop(k, None)
+
+def _prep():
+    import importlib.util as u
+    if 'matplotlib' in sys.modules or u.find_spec('matplotlib'):
+        import matplotlib
+        matplotlib.use('Agg', force=True)
+
+def _missing(src):
+    import importlib.util as u
+    from pyodide.code import find_imports
+    try:
+        names = find_imports(src)
+    except Exception:
+        return []
+    r = []
+    for n in names:
+        try:
+            if u.find_spec(n) is None:
+                r.append(n)
+        except Exception:
+            r.append(n)
+    return r
+
+def _figs():
+    pl = sys.modules.get('matplotlib.pyplot')
+    if pl is None:
+        return []
+    r = []
+    for n in pl.get_fignums():
+        b = io.BytesIO()
+        pl.figure(n).savefig(b, format='png', dpi=110, bbox_inches='tight')
+        r.append(base64.b64encode(b.getvalue()).decode())
+    pl.close('all')
+    return r
+
+def _inst():
+    import importlib.metadata as md
+    s = set()
+    for d in md.distributions():
+        n = d.metadata['Name']
+        if n:
+            s.add(n + '==' + d.version)
+    return sorted(s, key=str.lower)
+
+import builtins, js
+
+def canvas(w=360, h=270):
+    el = js.pyCanvas(w, h)
+    try:
+        import pyodide_js
+        try:
+            pyodide_js.canvas.setCanvas2D(el)
+        except Exception:
+            pyodide_js._module.canvas = el
+    except Exception:
+        pass
+    return el
+
+builtins.canvas = canvas
+builtins.show_html = lambda h: js.pyShowHtml(h)
+
+def _hook(src):
+    if 'PIL' in src:
+        try:
+            from PIL import Image
+            def _show(self, *a, **k):
+                b = io.BytesIO()
+                self.convert('RGBA').save(b, 'PNG')
+                js.pyShowImg(base64.b64encode(b.getvalue()).decode())
+            Image.Image.show = _show
+        except Exception:
+            pass
+    if 'plotly' in src:
+        try:
+            import plotly.basedatatypes as bd
+            bd.BaseFigure.show = lambda self, *a, **k: js.pyShowHtml(self.to_html(include_plotlyjs=True, full_html=True))
+        except Exception:
+            pass
+
+async def _repl(src, g):
+    from pyodide.code import eval_code_async
+    r = await eval_code_async(src, g)
+    if r is not None:
+        print(repr(r))
+`;
+/* ---- status bar ---- */
+let pyMsg='';
+function paintState(){
+  const e=$('pst');let t='Python',c='';
+  if(pyState==='ready'){t='Python '+pyVer+' ✓';c='var(--g)'}
+  else if(pyState==='loading'){t='⏳ '+(pyMsg||'loading Python…');c='var(--a)'}
+  else if(pyState==='error'){t='Python ✗ (tap to retry)';c='var(--p)'}
+  else t='Python (tap to load)';
+  e.textContent=t;e.style.color=c;
+}
+function setState(s,m){pyState=s;pyMsg=m||'';paintState()}
+function status(m){if(m){const e=$('pst');e.textContent='⏳ '+String(m).slice(0,70);e.style.color='var(--a)'}else paintState()}
+$('pst').onclick=()=>{if(pyState!=='ready'&&pyState!=='loading'){pyoP=null;ensurePy().catch(()=>{})}};
+/* ---- console output ---- */
+let ol=0,atNL=true,capped=false;
+function out(s,c){
+  if(!s)return;s=String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g,'');
+  if(ol>400000){if(!capped){capped=true;out('\n[output truncated]\n','dm')}return}
+  ol+=s.length;atNL=s.endsWith('\n');
+  const last=co.lastElementChild;
+  if(last&&last.tagName==='SPAN'&&last.dataset.c===(c||'')&&last.firstChild)last.firstChild.appendData(s);
+  else{const sp=document.createElement('span');if(c)sp.className=c;sp.dataset.c=c||'';sp.appendChild(document.createTextNode(s));co.appendChild(sp)}
+  co.scrollTop=co.scrollHeight;
+}
+function clearCon(){co.innerHTML='';ol=0;atNL=true;capped=false}
+$('conX').onclick=()=>{con.classList.remove('show');setTimeout(()=>{meas();render()},400)};
+$('conClr').onclick=clearCon;
+co.addEventListener('click',e=>{if(e.target.tagName==='CANVAS'){e.target.toBlob(b=>{dl('figure.png',b,'image/png');toast('Image saved')})}});
+function showFigs(){
+  if(!py)return;
+  const r=py.runPython('_figs()',{globals:H});const a=r.toJs();r.destroy();
+  for(const b of a)pyShowImg(b);
+  if(a.length)co.scrollTop=co.scrollHeight;
+}
+/* ---- loading Pyodide ---- */
+function ensurePy(){
+  if(pyoP)return pyoP;
+  pyoP=(async()=>{
+    await needStore();
+    setState('loading','loading Python…');
+    await loadRuntime();
+    const p=await loadPyodide({indexURL:PYO});
+    const d1=new TextDecoder(),d2=new TextDecoder();
+    p.setStdout({write:b=>{out(d1.decode(b,{stream:true}));return b.length}});
+    p.setStderr({write:b=>{out(d2.decode(b,{stream:true}),'er');return b.length}});
+    p.setStdin({stdin:()=>{const v=prompt('Input');if(v===null)return undefined;out(v+'\n','dm');return v}});
+    p.FS.mkdirTree('/work');
+    try{
+      p.FS.mount(p.FS.filesystems.IDBFS,{},'/work');
+      await new Promise((res,rej)=>p.FS.syncfs(true,e=>e?rej(e):res()));
+      idb=true;
+    }catch(e){idb=false}
+    p.FS.chdir('/work');
+    py=p;
+    H=p.globals.get('dict')();gl=p.globals.get('dict')();gl.set('__name__','__main__');
+    p.runPython(HELP,{globals:H});
+    pyVer=p.runPython("import sys;'.'.join(map(str,sys.version_info[:3]))");
+    setState('loading','loading pip…');
+    await p.loadPackage('micropip');
+    setState('ready');
+    return p;
+  })();
+  pyoP.then(()=>{
+    if(S.rs&&S.pk.length&&!restoreP){
+      restoreP=(async()=>{
+        setState('loading','restoring packages…');
+        out('Restoring packages: '+S.pk.join(', ')+'\n','dm');
+        await installMany(S.pk.slice(),out,{quiet:true,restoring:true});
+      })().catch(()=>{}).then(()=>setState('ready'));
+    }
+  },()=>{});
+  pyoP.catch(e=>{pyoP=null;py=null;setState('error');out('\n'+((e&&e.message)||e)+'\n','er')});
+  return pyoP;
+}
+function syncNow(cb){try{if(idb&&py)py.FS.syncfs(false,()=>cb&&cb());else cb&&cb()}catch(e){cb&&cb()}}
+let sst;function syncSoon(){if(!idb||!py)return;clearTimeout(sst);sst=setTimeout(()=>syncNow(),400)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(sst);syncNow()}});
+addEventListener('pagehide',()=>syncNow());
+function restartPy(){toast('Restarting…');let done=false;const go=()=>{if(!done){done=true;location.reload()}};syncNow(go);setTimeout(go,1500)}
+/* ---- helpers to call Python ---- */
+async function pyRun(src,vars){
+  const p=await ensurePy();const g=p.globals.get('dict')();
+  try{for(const k in (vars||{}))g.set(k,vars[k]);return await p.runPythonAsync(src,{globals:g})}
+  finally{g.destroy()}
+}
+async function listPkgs(){await ensurePy();const r=py.runPython('_inst()',{globals:H});const a=r.toJs();r.destroy();return a}
+/* ---- pip ---- */
+const nameOf=r=>(r.split(/[=<>!~\[\s;@]/)[0]||r).toLowerCase().replace(/[_.]+/g,'-');
+const SIMPLE=/^[A-Za-z0-9][\w.\-]*(\[[\w,\-]+\])?\s*([<>=!~]=?[^\s;]*)?$/;
+function remember(r){if(!SIMPLE.test(r))return;const n=nameOf(r);S.pk=S.pk.filter(x=>nameOf(x)!==n);S.pk.push(r);saveS()}
+function forget(n){n=nameOf(n);S.pk=S.pk.filter(x=>nameOf(x)!==n);saveS()}
+function fixReq(r){
+  if(/^(https?|emfs|file):/i.test(r))return r;
+  if(/\.whl$/i.test(r)){const p=r.startsWith('/')?r:'/work/'+r.replace(/^\.\//,'');return 'emfs:'+p}
+  return r;
+}
+function hint(e){
+  const m=String((e&&e.message)||e).trim().split('\n').filter(Boolean);let s=m[m.length-1]||'error';
+  if(/pure Python 3 wheel/i.test(s))s+='\n  → This package has no pure-Python wheel (it needs compiled code that is not built for Pyodide).';
+  else if(/Failed to fetch|NetworkError|Load failed/i.test(s))s+='\n  → Network or CORS problem. Are you online?';
+  else if(/Can.t find a pure Python|No package|not found/i.test(s))s+='\n  → Check the package name.';
+  return s;
+}
+async function installMany(list,log,o){
+  o=o||{};await ensurePy();if(restoreP&&!o.restoring)await restoreP;let ok=0,bad=0;
+  for(const raw of list){
+    const r=fixReq(raw);
+    if(!o.quiet)log('Installing '+raw+' …\n','dm');
+    status('installing '+raw+'…');
+    try{
+      await pyRun('import micropip\nawait micropip.install(r, pre=pre, deps=deps)',{r,pre:!!o.pre,deps:o.deps!==false});
+      log('✓ '+raw+'\n','ok');ok++;remember(raw);
+    }catch(e){bad++;log('✗ '+raw+'\n'+hint(e)+'\n','er')}
+  }
+  status();syncSoon();
+  return {ok,bad};
+}
+function readReq(f){
+  const p=f.startsWith('/')?f:'/work/'+f;
+  return py.FS.readFile(p,{encoding:'utf8'}).split('\n').map(l=>l.replace(/#.*$/,'').trim()).filter(Boolean);
+}
+async function pipCmd(a,log){
+  await ensurePy();
+  const t=a.trim().split(/\s+/).filter(Boolean),sub=(t.shift()||'').toLowerCase();
+  if(sub==='install'||sub==='i'){
+    const reqs=[],o={deps:true,pre:false};
+    for(let i=0;i<t.length;i++){const x=t[i];
+      if(x==='-r'||x==='--requirement'){const f=t[++i];try{reqs.push(...readReq(f))}catch(e){log('Cannot read '+f+'\n','er')}}
+      else if(x==='--pre')o.pre=true;else if(x==='--no-deps')o.deps=false;
+      else if(x.startsWith('-'))continue;else reqs.push(x)}
+    if(!reqs.length){log('Usage: pip install <package> [more…] | -r requirements.txt | wheel URL\n','er');return {ok:0,bad:0}}
+    return installMany(reqs,log,o);
+  }
+  if(sub==='uninstall'||sub==='remove'){
+    for(const n of t.filter(x=>!x.startsWith('-'))){
+      try{await pyRun("import micropip\nr = micropip.uninstall(n)\nif hasattr(r, '__await__'):\n    await r",{n});log('✓ removed '+n+'\n','ok');forget(n)}
+      catch(e){log('✗ '+n+': '+hint(e)+'\n','er')}
+    }
+    return;
+  }
+  if(sub==='list'||sub==='freeze'){const L=await listPkgs();log(L.join('\n')+'\n');return}
+  log('Supported: pip install | pip uninstall | pip list\n','er');
+}
+/* ---- prepare + run ---- */
+async function prepare(src,log){
+  const msg=m=>{log(m+'\n','dm');status(m)};
+  if(S.auto){status('checking imports…');await py.loadPackagesFromImports(src,{messageCallback:msg,errorCallback:m=>log(m+'\n','er')})}
+  if(S.ai){
+    H.set('src',src);const r=py.runPython('_missing(src)',{globals:H});const miss=r.toJs();r.destroy();
+    if(miss.length){log('Missing modules: '+miss.join(', ')+' — installing from PyPI…\n','dm');await installMany([...new Set(miss.map(m=>PIPMAP[m]||m))],log)}
+  }
+  if(/\b(requests|urllib)\b/.test(src))await netPatch(log);
+  H.set('src',src);py.runPython('_prep();_hook(src)',{globals:H});
+  status();
+}
+async function netPatch(log){
+  if(netDone)return;
+  try{
+    try{await py.loadPackage('pyodide-http')}catch(e){await pyRun('import micropip\nawait micropip.install("pyodide-http")')}
+    py.runPython('import pyodide_http\npyodide_http.patch_all()');netDone=true;
+    log('(requests/urllib now go through the browser; sites must allow CORS)\n','dm');
+  }catch(e){}
+}
+function fmtErr(e){
+  let m=(e&&e.message)||String(e);const i=m.indexOf('File "<exec>"');
+  if(i>=0)m='Traceback (most recent call last):\n  '+m.slice(i);
+  return m;
+}
+async function run(){
+  if(busy)return toast('Already running…');
+  busy=true;const rb=document.querySelector('.runb');rb.classList.add('busy');
+  const d=T(),src=d.t;
+  con.classList.add('show');
+  if(S.cc)clearCon();else if(!atNL)out('\n');
+  $('conL').textContent='Output · '+d.n;
+  const t0=performance.now();
+  if(!py)out('Loading Python from your device storage…\n','dm');
+  try{
+    await ensurePy();if(restoreP)await restoreP;
+    for(const t of tabs){try{py.FS.writeFile('/work/'+t.n.replace(/[\\\/]/g,'_'),t.t)}catch(e){}}
+    py.runPython('_purge()',{globals:H});
+    await prepare(src,out);
+    let tries=0;status('running…');
+    for(;;){
+      const g=S.keep?gl:py.globals.get('dict')();
+      if(!S.keep)g.set('__name__','__main__');
+      try{
+        const r=await py.runPythonAsync(src,{globals:g});if(r&&r.destroy)r.destroy();
+        break;
+      }catch(e){
+        const m=/ModuleNotFoundError: No module named '([^'.]+)/.exec((e&&e.message)||'');
+        if(S.ai&&m&&tries++<5){
+          out('Module "'+m[1]+'" not found — trying pip…\n','dm');
+          const r=await installMany([PIPMAP[m[1]]||m[1]],out);
+          if(r.ok)continue;
+        }
+        throw e;
+      }finally{if(!S.keep)g.destroy()}
+    }
+  }catch(e){
+    if(!(e&&e.type==='SystemExit')){if(!atNL)out('\n');out(fmtErr(e)+'\n','er')}
+  }finally{
+    try{showFigs()}catch(e){}
+    if(!atNL)out('\n');
+    out('Finished in '+Math.round(performance.now()-t0)+' ms\n','dm');
+    syncSoon();status();busy=false;rb.classList.remove('busy');
+    setTimeout(()=>{meas();render()},400);
+  }
+}
+/* ---- >>> prompt ---- */
+const hist=[];let hi=0;
+async function repl(line){
+  line=line.trim();if(!line)return;
+  hist.push(line);hi=hist.length;
+  con.classList.add('show');if(!atNL)out('\n');out('>>> '+line+'\n','dm');
+  const pm=/^[!%]?\s*(?:python3?\s+-m\s+)?pip3?\s+(.*)$/i.exec(line);
+  try{
+    await ensurePy();if(restoreP)await restoreP;
+    if(pm){await pipCmd(pm[1],out);return}
+    await prepare(line,out);
+    H.set('s',line);H.set('g',gl);
+    await py.runPythonAsync('await _repl(s, g)',{globals:H});
+  }catch(e){if(!(e&&e.type==='SystemExit')){if(!atNL)out('\n');out(fmtErr(e)+'\n','er')}}
+  finally{try{showFigs()}catch(e){}syncSoon();status()}
+}
+$('ci').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const v=$('ci').value;$('ci').value='';repl(v)}
+  else if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);$('ci').value=hist[hi]||'';e.preventDefault()}
+  else if(e.key==='ArrowDown'&&hist.length){hi=Math.min(hist.length,hi+1);$('ci').value=hist[hi]||'';e.preventDefault()}
+});
+document.addEventListener('focusin',e=>{if(e.target.id==='ci'&&!kbd.classList.contains('hide')){kbd.classList.add('hide');kbd._auto=1}});
+document.addEventListener('focusout',e=>{if(e.target.id==='ci'&&kbd._auto){kbd.classList.remove('hide');kbd._auto=0;setTimeout(render,380)}});
+/* =====================================================================
+   Packages sheet
+   ===================================================================== */
+const CHIPS=['numpy','pandas','matplotlib','scipy','scikit-learn','sympy','pillow','requests','beautifulsoup4','lxml','networkx','statsmodels','seaborn','plotly','pyyaml','openpyxl','opencv-python','nltk'];
+let PL=[];
+function plogw(s,c){const e=$('plog');const sp=document.createElement('span');if(c)sp.className=c;sp.textContent=s;e.appendChild(sp);e.scrollTop=e.scrollHeight}
+function renderPL(){
+  const q=$('pfl').value.trim().toLowerCase();
+  const rows=PL.filter(x=>x.toLowerCase().includes(q));
+  $('plist').innerHTML=rows.map(x=>{const [n,v]=x.split('==');return `<div class="row"><span class="nm">${esc(n)}</span><small>${esc(v||'')}</small><button class="ib" data-un="${esc(n)}">${ic('trash',17)}</button></div>`}).join('')||`<div class="note">${py?'Nothing here.':'Python is loading…'}</div>`;
+}
+async function pkgRefresh(){renderPL();try{PL=await listPkgs();renderPL()}catch(e){}}
+function openPkgs(){
+  $('chips').innerHTML=CHIPS.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+  $('pkg').classList.add('show');pkgRefresh();
+}
+$('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=$('pin');i.value=(i.value.trim()+' '+b.dataset.c).trim()};
+$('fx').onclick=()=>$('fil').classList.remove('show');
+$('px').onclick=()=>$('pkg').classList.remove('show');
+$('prf').onclick=pkgRefresh;
+$('pfl').oninput=renderPL;
+async function pkgInstall(){
+  let v=$('pin').value.trim().replace(/^(pip3?\s+)?(install\s+)?/i,'');if(!v)return;
+  const b=$('pgo');b.disabled=true;$('plog').innerHTML='';
+  try{await pipCmd('install '+v,plogw);$('pin').value=''}catch(e){plogw(hint(e)+'\n','er')}
+  b.disabled=false;pkgRefresh();
+}
+$('pgo').onclick=pkgInstall;
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')pkgInstall()});
+$('plist').onclick=async e=>{
+  const b=e.target.closest('[data-un]');if(!b)return;const n=b.dataset.un;
+  if(!confirm('Uninstall '+n+'?'))return;
+  $('plog').innerHTML='';await pipCmd('uninstall '+n,plogw);pkgRefresh();
+};
+/* =====================================================================
+   Files sheet (Pyodide virtual file system; /work is persistent)
+   ===================================================================== */
+let fcur='/work',openP=null;
+const join=(d,n)=>(d==='/'?'':d)+'/'+n;
+const base=p=>p.split('/').pop();
+const dirOf=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+const fmtSz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+function fsList(p){
+  const F=py.FS;
+  return F.readdir(p).filter(n=>n!=='.'&&n!=='..').map(n=>{const q=join(p,n);let s;try{s=F.stat(q)}catch(e){return null}return{n,p:q,d:F.isDir(s.mode),sz:s.size}}).filter(Boolean).sort((a,b)=>(b.d-a.d)||a.n.localeCompare(b.n));
+}
+function rmrf(p){const F=py.FS,s=F.stat(p);if(F.isDir(s.mode)){for(const e of F.readdir(p))if(e!=='.'&&e!=='..')rmrf(join(p,e));F.rmdir(p)}else F.unlink(p)}
+async function openFiles(){
+  $('fil').classList.add('show');
+  if(!py){$('flist').innerHTML='<div class="note">Loading Python…</div>';try{await ensurePy()}catch(e){$('flist').innerHTML='<div class="note er">'+esc(e.message)+'</div>';return}}
+  renderFiles();
+}
+function renderFiles(){
+  if(!py)return;
+  let ents=[];try{ents=fsList(fcur)}catch(e){fcur='/work';try{ents=fsList(fcur)}catch(x){}}
+  $('crumb').innerHTML=`<button class="chip" data-go="/work">⌂ work</button><button class="chip" data-go="..">↑ up</button><button class="chip" data-go="/">/ root</button><span class="path">${esc(fcur)}${fcur.startsWith('/work')?'':'  (not saved between sessions)'}</span>`;
+  const ex=/\.(zip|tar|gz|tgz|bz2|xz)$/i;
+  $('flist').innerHTML=ents.map(f=>{
+    let h=`<div class="row fr${f.d?' dir':''}" data-p="${esc(f.p)}" data-d="${f.d?1:0}">${ic(f.d?'folder':'file',20)}<span class="nm">${esc(f.n)}</span><small>${f.d?'':fmtSz(f.sz)}</small><button class="ib" data-more="${esc(f.p)}">${ic('more',20)}</button></div>`;
+    if(openP===f.p){
+      const b=(a,l)=>`<button class="btn" data-act="${a}" data-p="${esc(f.p)}">${l}</button>`;
+      h+=`<div class="acts">`+(f.d?b('dlz','Download .zip'):b('dl','Download')+(isBin2(f)?'':b('open','Open in editor'))+(/\.whl$/i.test(f.n)?b('whl','Install'):'')+(ex.test(f.n)?b('ext','Extract here'):''))+b('ren','Rename')+b('del','Delete')+`</div>`;
+    }
+    return h;
+  }).join('')||'<div class="note">Empty folder. Use Upload or From URL above.</div>';
+}
+const isBin2=f=>/\.(png|jpe?g|gif|webp|zip|gz|tar|whl|pdf|xlsx?|docx?|pptx?|so|bin|pkl|npy|npz|parquet|db|sqlite3?)$/i.test(f.n);
+$('crumb').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;fcur=b.dataset.go==='..'?dirOf(fcur):b.dataset.go;openP=null;renderFiles()};
+$('flist').onclick=async e=>{
+  const b=e.target.closest('[data-act]');
+  if(b)return fileAct(b.dataset.act,b.dataset.p);
+  const m=e.target.closest('[data-more]');
+  if(m){openP=openP===m.dataset.more?null:m.dataset.more;return renderFiles()}
+  const r=e.target.closest('.row[data-p]');
+  if(r){if(r.dataset.d==='1'){fcur=r.dataset.p;openP=null}else openP=openP===r.dataset.p?null:r.dataset.p;renderFiles()}
+};
+async function zipDir(dir,name){
+  await pyRun("import shutil\nshutil.make_archive('/tmp/_dl', 'zip', d)",{d:dir});
+  const b=py.FS.readFile('/tmp/_dl.zip');py.FS.unlink('/tmp/_dl.zip');
+  dl(name+'.zip',b,'application/zip');
+}
+async function fileAct(a,p){
+  try{
+    const F=py.FS;
+    if(a==='open'){
+      const b=F.readFile(p);if(isBin(b)||b.length>3e6)return toast('Binary or very large file: use Download',2400);
+      newTab(base(p),new TextDecoder().decode(b).replace(/\r\n?/g,'\n'));$('fil').classList.remove('show');return;
+    }
+    if(a==='dl'){dl(base(p),F.readFile(p));return toast('Downloading '+base(p))}
+    if(a==='dlz'){toast('Zipping…');await zipDir(p,base(p));return}
+    if(a==='ren'){const n=prompt('New name',base(p));if(n&&n!==base(p)){F.rename(p,join(dirOf(p),n.replace(/\//g,'_')));openP=null}}
+    if(a==='del'){if(!confirm('Delete '+base(p)+'?'))return;rmrf(p);openP=null}
+    if(a==='whl'){$('fil').classList.remove('show');$('pkg').classList.add('show');$('plog').innerHTML='';await pipCmd('install '+p,plogw);pkgRefresh();return}
+    if(a==='ext'){toast('Extracting…');await pyRun('import shutil\nshutil.unpack_archive(f, d)',{f:p,d:dirOf(p)});toast('Extracted')}
+    syncSoon();renderFiles();
+  }catch(e){toast(((e&&e.message)||e).toString().split('\n').pop(),3000)}
+}
+$('fil').querySelector('.tb').onclick=async e=>{
+  const b=e.target.closest('[data-f]');if(!b||!py)return;const k=b.dataset.f,F=py.FS;
+  try{
+    if(k==='up')return $('fup').click();
+    if(k==='url')return fromUrl();
+    if(k==='nf'){const n=prompt('New file name','script.py');if(!n)return;const p=join(fcur,n.replace(/\//g,'_'));if(!F.analyzePath(p).exists)F.writeFile(p,'');syncSoon();renderFiles();
+      newTab(n.replace(/\//g,'_'),'');$('fil').classList.remove('show');return}
+    if(k==='nd'){const n=prompt('New folder name');if(!n)return;F.mkdirTree(join(fcur,n));syncSoon();return renderFiles()}
+    if(k==='zip'){toast('Zipping…');return zipDir(fcur,base(fcur)||'files')}
+  }catch(x){toast(((x&&x.message)||x).toString().split('\n').pop(),3000)}
+};
+$('fup').onchange=async e=>{
+  try{await ensurePy();let n=0;
+    for(const f of e.target.files){const b=new Uint8Array(await f.arrayBuffer());try{py.FS.writeFile(join(fcur,f.name),b);n++}catch(x){toast('Cannot write here: '+x.message,2600)}}
+    syncSoon();renderFiles();if(n)toast('Uploaded '+n+' file'+(n>1?'s':''));
+  }catch(x){toast(x.message)}
+  e.target.value='';
+};
+async function fromUrl(){
+  let u=prompt('File URL (the site must allow cross-origin downloads)','https://');if(!u||u==='https://')return;
+  u=u.trim().replace(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//,'https://raw.githubusercontent.com/$1/$2/');
+  toast('Downloading…');
+  try{
+    const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
+    const b=new Uint8Array(await r.arrayBuffer());
+    let n='download';try{n=decodeURIComponent(new URL(u).pathname.split('/').pop())||n}catch(x){}
+    n=(prompt('Save as',n)||n).replace(/\//g,'_');
+    py.FS.writeFile(join(fcur,n),b);syncSoon();renderFiles();toast('Saved '+n+' ('+fmtSz(b.length)+')',2400);
+  }catch(x){toast(/Failed to fetch|Load failed|NetworkError/i.test(x.message)?'Blocked by the site (CORS) or you are offline':x.message,3200)}
+}
+/* ---------- device storage (no browser cache) ---------- */
+const SD={mode:null,h:null,dir:null,ready:false,p:null};
+const IDBP=new Promise((res,rej)=>{const q=indexedDB.open('pyed',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function kv(m,k,v){const d=await IDBP;return new Promise((res,rej)=>{const o=d.transaction('kv',m==='get'||m==='keys'?'readonly':'readwrite').objectStore('kv');const r=m==='get'?o.get(k):m==='set'?o.put(v,k):m==='del'?o.delete(k):o.getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dirAt(parts,create){let h=SD.dir;for(const p of parts)h=await h.getDirectoryHandle(p,{create});return h}
+async function sGet(k){
+  if(SD.mode==='dir'){try{const p=k.split('/'),n=p.pop(),d=await dirAt(p,false);return new Uint8Array(await (await (await d.getFileHandle(n)).getFile()).arrayBuffer())}catch(e){return null}}
+  const v=await kv('get','f:'+k);return v?new Uint8Array(v):null}
+async function sPut(k,b){
+  if(SD.mode==='dir'){const p=k.split('/'),n=p.pop(),d=await dirAt(p,true),w=await (await d.getFileHandle(n,{create:true})).createWritable();await w.write(b);await w.close();return}
+  await kv('set','f:'+k,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))}
+async function sList(){
+  if(SD.mode!=='dir')return (await kv('keys')).filter(k=>String(k).startsWith('f:')).map(k=>k.slice(2));
+  const o=[],walk=async(h,p)=>{for await(const [n,e] of h.entries())e.kind==='directory'?await walk(e,p+n+'/'):o.push(p+n)};await walk(SD.dir,'');return o}
+async function sClear(){
+  if(SD.mode==='dir'){for await(const [n] of SD.dir.entries())await SD.dir.removeEntry(n,{recursive:true})}
+  else for(const k of await sList())await kv('del','f:'+k)}
+async function initStore(){
+  const m=localStorage.getItem('py_store');
+  try{
+    if(m==='dir'){SD.h=await kv('get','dir');if(SD.h&&await SD.h.queryPermission({mode:'readwrite'})==='granted'){SD.dir=SD.h;SD.mode='dir';SD.ready=true}}
+    else if(m==='idb'){SD.mode='idb';SD.ready=true;navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}
+  }catch(e){}
+  paintState()}
+function needStore(){if(SD.ready)return Promise.resolve();return SD.p||(SD.p=new Promise((res,rej)=>{SD.res=res;SD.rej=rej;showSm()}))}
+function showSm(){
+  const h=SD.h,can=!!window.showDirectoryPicker;
+  $('sm').innerHTML='<div><p>'+(h?'Python is saved in the folder <b>'+esc(h.name)+'</b>. Allow access to it again.':'Where should Python and its libraries be saved? They are downloaded once and kept as real files on your device (pick or create an empty folder), not in the browser cache.')+'</p>'
+   +(h?'<button class="btn pri" data-s="allow">Allow access</button>':'')
+   +(can?'<button class="btn'+(h?'':' pri')+'" data-s="pick">Choose '+(h?'another ':'a ')+'folder on device</button>':'<p class="note">This browser cannot pick a device folder. Files go to persistent browser storage; use Settings → Storage to save a copy to the device.</p>')
+   +'<button class="btn" data-s="idb">Keep in browser storage (persistent)</button><button class="btn" data-s="no">Not now</button></div>';
+  $('sm').classList.add('show')}
+$('sm').onclick=async e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
+  try{
+    if(a==='no'){$('sm').classList.remove('show');SD.p=null;SD.rej&&SD.rej(new Error('Storage not chosen. Tap the status bar to try again.'));return}
+    if(a==='allow'){if(await SD.h.requestPermission({mode:'readwrite'})!=='granted')throw 0;SD.dir=SD.h;SD.mode='dir'}
+    else if(a==='pick'){const h=await showDirectoryPicker({id:'pyeditor',mode:'readwrite'});if(await h.requestPermission({mode:'readwrite'})!=='granted')throw 0;await kv('set','dir',h);SD.h=SD.dir=h;SD.mode='dir';localStorage.setItem('py_store','dir')}
+    else{SD.mode='idb';SD.h=null;localStorage.setItem('py_store','idb');try{await navigator.storage.persist()}catch(x){}}
+    $('sm').classList.remove('show');SD.ready=true;const r=SD.res;SD.res=null;SD.p=null;paintState();r&&r();
+  }catch(x){if(!x||x.name!=='AbortError')toast('That folder is not allowed. Choose or create another one.',2800)}
+};
+function storeUI(){
+  return `<h3>Storage</h3><button class="fo" data-do="store"><span>Download location<br><small>${SD.mode==='dir'?'Folder: '+esc(SD.h.name):SD.mode==='idb'?'Browser storage (persistent)':'Not chosen yet'}</small></span><small>Change</small></button>`
+   +`<button class="fo" data-do="exp"><span>Save a copy to device (.zip)<br><small>Python + libraries downloaded so far</small></span></button>`
+   +`<button class="fo" data-do="imp"><span>Import runtime from .zip</span></button>`
+   +`<button class="fo" data-do="clear"><span>Delete downloaded runtime<br><small>Python and libraries; they will be downloaded again</small></span></button>`}
+/* storage-backed fetch: runtime + wheels are read from the device first, downloaded once if missing (no HTTP cache) */
+const _f=window.fetch.bind(window);
+const MIME={wasm:'application/wasm',js:'text/javascript',json:'application/json',zip:'application/zip',whl:'application/zip',tar:'application/x-tar'};
+function keyOf(u){
+  if(u.startsWith(PYO))return 'pyodide-'+PYV+'/'+u.slice(PYO.length).split(/[?#]/)[0];
+  let m=/^https:\/\/files\.pythonhosted\.org\/.*\/([^/?#]+\.(?:whl|tar\.gz|zip))/i.exec(u);if(m)return 'wheels/'+m[1];
+  m=/^https:\/\/pypi\.org\/pypi\/([^/]+)\/json/i.exec(u);if(m)return 'pypi-meta/'+m[1].toLowerCase()+'.json';
+  return null}
+window.fetch=async function(i,o){
+  const u=typeof i==='string'?i:i&&i.url,k=SD.mode&&u?keyOf(u):null;if(!k)return _f(i,o);
+  const meta=k.startsWith('pypi-meta/'),mk=b=>new Response(b,{status:200,headers:{'Content-Type':MIME[k.split('.').pop()]||'application/octet-stream'}});
+  if(!meta){const b=await sGet(k);if(b)return mk(b)}
+  try{
+    status('downloading '+k.split('/').pop()+'…');
+    const r=await _f(u,{cache:'no-store'});if(!r.ok){status();return r}
+    const b=new Uint8Array(await r.arrayBuffer());await sPut(k,b).catch(()=>toast('Could not write to storage',2400));status();return mk(b)
+  }catch(e){status();if(meta){const b=await sGet(k);if(b)return mk(b)}throw e}
+};
+async function loadRuntime(){
+  if(window.loadPyodide)return;
+  for(const f of ['pyodide.asm.js','pyodide.js']){
+    const u=PYO+f,k=keyOf(u);let b=await sGet(k);
+    if(!b){status('downloading '+f+'…');const r=await _f(u,{cache:'no-store'});if(!r.ok)throw new Error('Could not download Pyodide (HTTP '+r.status+'). Check your connection.');b=new Uint8Array(await r.arrayBuffer());await sPut(k,b)}
+    const url=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
+    await new Promise((res,rej)=>{const e=document.createElement('script');e.src=url;e.onload=res;e.onerror=()=>rej(new Error('Cannot start '+f));document.head.appendChild(e)});
+    URL.revokeObjectURL(url)}}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}})();
+async function exportStore(){
+  const ks=await sList();if(!ks.length)return toast('Nothing downloaded yet');
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const k of ks){const d=await sGet(k),n=enc.encode(k),c=CRC(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+    parts.push(h,n,d);cd.push(e,n);off+=30+n.length+d.length}
+  let cs=0;for(const x of cd)cs+=x.byteLength;
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,ks.length,true);z.setUint16(10,ks.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  dl('python-runtime.zip',new Blob([...parts,...cd,z]),'application/zip');toast('Saving '+ks.length+' files…')}
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await needStore();const b=new Uint8Array(await f.arrayBuffer()),v=new DataView(b.buffer),dec=new TextDecoder();let o=0,n=0;
+    while(o+30<=b.length&&v.getUint32(o,true)===0x04034b50){
+      if(v.getUint16(o+8,true)!==0)throw new Error('Use a zip saved by this app');
+      const sz=v.getUint32(o+18,true),nl=v.getUint16(o+26,true),xl=v.getUint16(o+28,true),nm=dec.decode(b.subarray(o+30,o+30+nl)),a=o+30+nl+xl;
+      if(!nm.includes('..'))await sPut(nm,b.slice(a,a+sz));n++;o=a+sz}
+    toast('Imported '+n+' files')}catch(x){toast(x.message,3000)}};
+/* ---------- canvas output for any library ---------- */
+window.pyCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.style.width=Math.min(w,Math.max(120,co.clientWidth-24))+'px';co.appendChild(c);atNL=true;co.scrollTop=co.scrollHeight;return c};
+window.pyShowImg=b=>{const im=new Image();im.onload=()=>{pyCanvas(im.naturalWidth,im.naturalHeight).getContext('2d').drawImage(im,0,0)};im.src='data:image/png;base64,'+b};
+window.pyShowHtml=h=>{const f=document.createElement('iframe');f.sandbox='allow-scripts';f.srcdoc=h;co.appendChild(f);atNL=true;co.scrollTop=co.scrollHeight};
+$('conSide').onclick=()=>{S.lay=S.lay==='side'?'auto':'side';saveS();applyLayout();toast(S.lay==='side'?'Output as sidebar':'Layout: Auto')};
+/* ---------- code suggestions ---------- */
+const KWS=[...PKW,...PBI],MODS='os sys math random json re time datetime collections itertools functools pathlib typing numpy pandas matplotlib scipy sympy requests'.split(' ');
+const ATTR={np:'array arange linspace zeros ones eye sin cos pi mean std sum dot reshape sqrt exp log min max argmax concatenate random'.split(' '),plt:'plot show figure subplots title xlabel ylabel legend scatter bar hist grid savefig xlim ylim imshow'.split(' '),pd:'DataFrame Series read_csv concat merge to_datetime date_range'.split(' '),os:'path listdir getcwd makedirs remove environ'.split(' '),sys:'argv path version exit stdout'.split(' '),math:'sqrt pi sin cos tan log exp floor ceil factorial gcd'.split(' '),random:'random randint choice shuffle sample uniform seed'.split(' '),time:'time sleep perf_counter'.split(' '),json:'dumps loads dump load'.split(' ')};
+const MET='append extend insert pop remove sort reverse index count keys values items get update join split strip replace lower upper startswith endswith format find'.split(' ');
+function suggest(){
+  const d=T(),t=d.t,c=d.c,box=$('sg');let list=[],w='';
+  if(d.a==null||d.a===c){
+    const pre=t.slice(Math.max(0,c-80),c),at=/([A-Za-z_]\w*)\.([A-Za-z_]\w*)?$/.exec(pre);
+    if(at){w=at[2]||'';list=(ATTR[at[1]]||MET).filter(x=>x.startsWith(w)&&x!==w)}
+    else{const m=/([A-Za-z_]\w*)$/.exec(pre);w=m?m[1]:'';
+      if(w){const im=/(?:^|\n)\s*(?:import|from)\s+\w*$/.test(pre);
+        list=[...new Set([...(im?MODS:[]),...(t.match(/[A-Za-z_]\w{2,}/g)||[]),...KWS])].filter(x=>x.startsWith(w)&&x!==w)}}
+    list=list.sort((a,b)=>a.length-b.length).slice(0,12)}
+  box.className=list.length?'on':'';
+  box.innerHTML=list.map(x=>`<button data-w="${esc(x)}"><b>${esc(x.slice(0,w.length))}</b>${esc(x.slice(w.length))}</button>`).join('')}
+$('sg').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-w]');if(!b)return;e.preventDefault();
+  const c=T().c,m=/[A-Za-z_]\w*$/.exec(T().t.slice(0,c));rep(c-(m?m[0].length:0),c,b.dataset.w);
+  if(navigator.vibrate)navigator.vibrate(6)});
+/* ---------- init ---------- */
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{R.setProperty('--vh',visualViewport.height+'px');scrollTo(0,0);setTimeout(render,120)})}
+applyLayout();applyTheme();buildKB();meas();render();rtabs();applyFont();paintState();
+addEventListener('resize',()=>{setTimeout(render,100);if(S.lay==='auto')applyLayout()});
+initStore().then(()=>{if(S.pre&&SD.ready)ensurePy().catch(()=>{})});
+
+</script></body></html>
