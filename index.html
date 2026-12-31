@@ -216,117 +216,6 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,e.
 const TH={
 Monokai:{bg:'#272822',bg2:'#1b1c19',key:'#3a3b34',key2:'#2d2e29',fg:'#f8f8f2',dim:'#75715e',g:'#a6e22e',p:'#f92672',sel:'#49483e',k:'#f92672',s:'#e6db74',n:'#ae81ff',c:'#75715e',t:'#66d9ef',f:'#a6e22e',a:'#fd971f',o:'#f92672'},
 Dracula:{bg:'#282a36',bg2:'#1e1f29',key:'#44475a',key2:'#343746',fg:'#f8f8f2',dim:'#6272a4',g:'#50fa7b',p:'#ff79c6',sel:'#44475a',k:'#ff79c6',s:'#f1fa8c',n:'#bd93f9',c:'#6272a4',t:'#8be9fd',f:'#50fa7b',a:'#ffb86c',o:'#ff79c6'},
-'One Dark':{bg:'#282c34',bg2:'#21252b',key:'#3e4451',key2:'#2c313a',fg:'#abb2bf',dim:'#5c6370',g:'#98c379',p:'#e06c75',sel:'#3e4451',k:'#c678dd',s:'#98c379',n:'#d19a66',ackground:var(--key2)}
-#crumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
-#crumb .path{color:var(--dim);font-size:12.5px;word-break:break-all;flex-basis:100%}
-/* console */
-#con{flex:none;height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg2);border-top:1px solid var(--key2);transition:height .38s var(--ease)}
-#con.show{height:38dvh}
-#ch{flex:none;display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 4px 0 12px;color:var(--dim);font-size:12px}
-#ch button{width:32px;height:28px;color:var(--dim);transition:transform .15s}
-#ch button:active{transform:scale(.8)}
-#co{flex:1;margin:0;overflow:auto;padding:2px 12px 10px;font:13px/1.5 var(--ff);white-space:pre-wrap;word-break:break-word;color:var(--fg);-webkit-user-select:text;user-select:text}
-#co img{display:block;max-width:100%;background:#fff;border-radius:6px;margin:6px 0;-webkit-touch-callout:default}
-#cr{flex:none;display:flex;align-items:center;gap:6px;border-top:1px solid var(--key2);padding:0 6px 0 12px;height:40px;color:var(--g);font:13px var(--ff)}
-#ci{flex:1;min-width:0;height:36px;background:none;border:0;outline:0;color:var(--fg);font:16px var(--ff)}
-#main{flex:1;min-height:0;display:flex;flex-direction:column}
-#main.rev{flex-direction:column-reverse}
-#main.rev #con{border-top:0;border-bottom:1px solid var(--key2)}
-#main.row{flex-direction:row}
-#main.row #con{height:auto;width:0;border-top:0;border-left:1px solid var(--key2);transition:width .38s var(--ease)}
-#main.row #con.show{width:46%}
-#main.full #con.show{flex:1;height:auto}
-#main.full:has(#con.show) #ed{display:none}
-#layg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ly{flex-direction:column;gap:6px;padding:10px 4px;border-radius:12px;background:var(--key2);border:2px solid transparent;font-size:12px;color:var(--fg)}
-.ly:active{transform:scale(.95)}
-.ly.pick{border-color:var(--g)}
-.ly svg{color:var(--dim)}.ly.pick svg{color:var(--g)}
-#thg{max-height:none}
-.runb{color:var(--g)!important}
-.runb.busy{animation:bl .9s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#sg{flex:none;display:none;gap:4px;padding:4px 3px 0;background:var(--bg2);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
-#sg.on{display:flex}
-#sg button{flex:none;height:32px;padding:0 11px;border-radius:7px;background:var(--key);font:14px var(--ff);color:var(--fg)}
-#sg b{color:var(--g);font-weight:400}
-#main.side #con{position:fixed;top:0;right:0;bottom:0;height:auto;width:min(88vw,440px);padding-top:env(safe-area-inset-top);transform:translateX(105%);transition:transform .38s var(--ease);z-index:40;border-left:1px solid var(--key2);box-shadow:-10px 0 30px #0007}
-#main.side #con.show{transform:none}
-#co canvas{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0}
-#co iframe{display:block;width:100%;height:320px;border:0;background:#fff;border-radius:6px;margin:6px 0}
-#sm{position:fixed;inset:0;z-index:90;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
-#sm.show{display:flex}
-#sm>div{background:var(--key);border-radius:14px;padding:18px;max-width:380px;width:100%}
-#sm p{margin:0 0 12px;line-height:1.5;font-size:14px}
-#sm .btn{width:100%;margin-top:8px;background:var(--key2)}
-#sm .btn.pri{background:var(--g)}
-</style></head><body>
-<div id="app">
-  <div id="top"><button data-a="menu" data-ic="menu"></button><div id="tabs"></div><button data-a="run" data-ic="run" class="runb"></button><button data-a="files" data-ic="folder"></button><button data-a="pkgs" data-ic="pkg"></button>
-    <div id="menu">
-      <button data-a="new">New Python file</button><button data-a="open">Open file…</button><button data-a="save">Save / download tab</button><button data-a="rename">Rename</button>
-      <button data-a="pkgs">Packages (pip)</button><button data-a="files">Files</button><button data-a="layout">Switch layout</button><button data-a="fsapp">Full screen</button><button data-a="settings">Settings</button>
-    </div>
-  </div>
-  <div id="main"><div id="ed"><div id="gut"></div><pre id="code"></pre></div>
-  <div id="con"><div id="ch"><span id="conL">Output</span><span><button id="conLay" data-ic="layout"></button><button id="conSide" data-ic="side"></button><button id="conClr" data-ic="trash"></button><button id="conX" data-ic="close"></button></span></div><pre id="co"></pre>
-    <div id="cr"><span>&gt;&gt;&gt;</span><input id="ci" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Python, or: pip install pkg"></div></div></div>
-  <div id="st"><span id="pos">Ln 1, Col 1</span><span id="sp">Spaces: 4</span><span id="pst">Python</span><button id="kt" data-ic="kbd"></button></div>
-  <div id="sg"></div>
-  <div id="kb"></div>
-</div>
-
-<div class="sheet" id="set"><div class="sh"><span>Settings</span><button id="sx" data-ic="close"></button></div>
-  <div class="sbody"><h3>Layout</h3><div id="layg"></div><h3>Theme</h3><div id="thg"></div><h3>Font</h3><div id="fl"></div><h3>Font size</h3><div class="sz"><button id="szm">−</button><span id="szv"></span><button id="szp">+</button></div>
-  <h3>Python</h3><div id="pyset"></div></div>
-</div>
-
-<div class="sheet" id="fil"><div class="sh"><span>Files</span><button id="fx" data-ic="close"></button></div>
-  <div class="sbody">
-    <div class="tb"><button class="btn" data-f="up"><span data-ic="upload"></span>Upload</button><button class="btn" data-f="url"><span data-ic="link"></span>From URL</button><button class="btn" data-f="nf"><span data-ic="file"></span>New file</button><button class="btn" data-f="nd"><span data-ic="folder"></span>New folder</button><button class="btn" data-f="zip"><span data-ic="zip"></span>Folder as .zip</button></div>
-    <div id="crumb"></div><div id="flist"></div>
-    <p class="note">Only the <b>/work</b> folder is saved between sessions (stored in this browser). Python's working directory is /work, so open("data.csv") finds files you upload here. Tap a file for options: open in editor, download, rename, delete, install .whl, extract .zip.</p>
-  </div>
-</div>
-
-<div class="sheet" id="pkg"><div class="sh"><span>Packages</span><button id="px" data-ic="close"></button></div>
-  <div class="sbody">
-    <div class="ir"><input class="in" id="pin" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="numpy pandas  ·  name==1.2  ·  wheel URL"><button class="btn pri" id="pgo">Install</button></div>
-    <div class="chips" id="chips"></div>
-    <pre id="plog"></pre>
-    <p class="note">Packages built for Pyodide (numpy, pandas, scipy, matplotlib, scikit-learn…) and any pure-Python package from PyPI work. Packages with C extensions that aren't built for Pyodide can't be installed. You can also install a .whl you uploaded in Files. Libraries are downloaded once and saved in your chosen storage (Settings → Storage); your installs are restored on the next launch.</p>
-    <h3><span>Installed</span><button class="chip" id="prf">Refresh</button></h3>
-    <input class="in" id="pfl" placeholder="Filter…" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:10px">
-    <div id="plist"></div>
-  </div>
-</div>
-
-<div id="sm"></div><div id="toast"></div>
-<input type="file" id="fnt" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="ff" multiple hidden><input type="file" id="fup" multiple hidden><input type="file" id="imp" accept=".zip" hidden>
-<script>
-const $=id=>document.getElementById(id);
-const ed=$('ed'),code=$('code'),gut=$('gut'),kbd=$('kb'),con=$('con'),co=$('co');
-const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-/* ---------- icons ---------- */
-const IC={menu:'M4 7h16M4 12h16M4 17h16',
-full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
-kbd:'M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',
-close:'M6 6l12 12M18 6L6 18',run:'M6 4l14 8-14 8z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
-left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
-undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
-shift:'M12 4l8 9h-5v7H9v-7H4z',bksp:'M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9l6 6M18 9l-6 6',enter:'M20 5v7a2 2 0 0 1-2 2H5M9 10l-4 4 4 4',
-folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-pkg:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
-download:'M12 4v11M7 11l5 5 5-5M5 20h14',upload:'M12 16V5M7 9l5-5 5 5M5 20h14',
-link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-file:'M6 3h8l5 5v13H6zM14 3v5h5',zip:'M5 8h14v12H5zM3 4h18v4H3zM10 12h4',more:'M5 12h.01M12 12h.01M19 12h.01',layout:'M3 5h18v14H3zM3 12h18',side:'M3 5h18v14H3zM15 5v14'};
-const FILL=new Set(['run']);
-const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${FILL.has(n)&&0?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
-document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,e.closest('.tb')?16:21));
-/* ---------- themes & fonts ---------- */
-const TH={
-Monokai:{bg:'#272822',bg2:'#1b1c19',key:'#3a3b34',key2:'#2d2e29',fg:'#f8f8f2',dim:'#75715e',g:'#a6e22e',p:'#f92672',sel:'#49483e',k:'#f92672',s:'#e6db74',n:'#ae81ff',c:'#75715e',t:'#66d9ef',f:'#a6e22e',a:'#fd971f',o:'#f92672'},
-Dracula:{bg:'#282a36',bg2:'#1e1f29',key:'#44475a',key2:'#343746',fg:'#f8f8f2',dim:'#6272a4',g:'#50fa7b',p:'#ff79c6',sel:'#44475a',k:'#ff79c6',s:'#f1fa8c',n:'#bd93f9',c:'#6272a4',t:'#8be9fd',f:'#50fa7b',a:'#ffb86c',o:'#ff79c6'},
 'One Dark':{bg:'#282c34',bg2:'#21252b',key:'#3e4451',key2:'#2c313a',fg:'#abb2bf',dim:'#5c6370',g:'#98c379',p:'#e06c75',sel:'#3e4451',k:'#c678dd',s:'#98c379',n:'#d19a66',c:'#5c6370',t:'#e5c07b',f:'#61afef',a:'#d19a66',o:'#56b6c2'},
 Nord:{bg:'#2e3440',bg2:'#242933',key:'#434c5e',key2:'#3b4252',fg:'#d8dee9',dim:'#7b88a1',g:'#a3be8c',p:'#bf616a',sel:'#434c5e',k:'#81a1c1',s:'#a3be8c',n:'#b48ead',c:'#7b88a1',t:'#8fbcbb',f:'#88c0d0',a:'#d08770',o:'#81a1c1'},
 Solarized:{bg:'#002b36',bg2:'#00212b',key:'#0d4452',key2:'#073642',fg:'#93a1a1',dim:'#657b83',g:'#859900',p:'#dc322f',sel:'#0d4452',k:'#859900',s:'#2aa198',n:'#d33682',c:'#657b83',t:'#b58900',f:'#268bd2',a:'#cb4b16',o:'#859900'},
@@ -696,7 +585,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu,[data-a=menu]'
 /* =====================================================================
    Pyodide: full CPython in the browser
    ===================================================================== */
-const PYV='0.26.4',PYO='https://cdn.jsdelivr.net/pyodide/v'+PYV+'/full/';
+const PYV='0.26.4',CDN='https://cdn.jsdelivr.net/pyodide/v'+PYV+'/full/';
+let PYO=CDN,LOCAL=false;
+/* runtime is downloaded once and kept on the device */
+async function findLocal(){}
 let py=null,pyoP=null,restoreP=null,pyState='idle',pyVer='',gl=null,H=null,idb=false,busy=false,netDone=false;
 const PIPMAP={PIL:'pillow',sklearn:'scikit-learn',yaml:'pyyaml',bs4:'beautifulsoup4',cv2:'opencv-python',dateutil:'python-dateutil',skimage:'scikit-image',Crypto:'pycryptodome',serial:'pyserial',docx:'python-docx',dotenv:'python-dotenv',attr:'attrs',jwt:'pyjwt',OpenSSL:'pyopenssl',google:'protobuf'};
 const HELP=`import sys, os, io, base64, warnings
@@ -832,7 +724,8 @@ function showFigs(){
 function ensurePy(){
   if(pyoP)return pyoP;
   pyoP=(async()=>{
-    await needStore();
+    await findLocal();
+    if(!LOCAL)await needStore();
     setState('loading','loading Python…');
     await loadRuntime();
     const p=await loadPyodide({indexURL:PYO});
@@ -1209,7 +1102,9 @@ function keyOf(u){
   m=/^https:\/\/pypi\.org\/pypi\/([^/]+)\/json/i.exec(u);if(m)return 'pypi-meta/'+m[1].toLowerCase()+'.json';
   return null}
 window.fetch=async function(i,o){
-  const u=typeof i==='string'?i:i&&i.url,k=SD.mode&&u?keyOf(u):null;if(!k)return _f(i,o);
+  const u=typeof i==='string'?i:i&&i.url;
+  if(LOCAL&&u&&u.startsWith(PYO)){const r=await _f(i,o);return r.ok?r:_f(CDN+u.slice(PYO.length),o)}
+  const k=SD.mode&&u?keyOf(u):null;if(!k)return _f(i,o);
   const meta=k.startsWith('pypi-meta/'),mk=b=>new Response(b,{status:200,headers:{'Content-Type':MIME[k.split('.').pop()]||'application/octet-stream'}});
   if(!meta){const b=await sGet(k);if(b)return mk(b)}
   try{
@@ -1220,6 +1115,7 @@ window.fetch=async function(i,o){
 };
 async function loadRuntime(){
   if(window.loadPyodide)return;
+  if(LOCAL){await new Promise((res,rej)=>{const e=document.createElement('script');e.src=PYO+'pyodide.js';e.onload=res;e.onerror=()=>rej(new Error('Cannot start pyodide.js'));document.head.appendChild(e)});return}
   for(const f of ['pyodide.asm.js','pyodide.js']){
     const u=PYO+f,k=keyOf(u);let b=await sGet(k);
     if(!b){status('downloading '+f+'…');const r=await _f(u,{cache:'no-store'});if(!r.ok)throw new Error('Could not download Pyodide (HTTP '+r.status+'). Check your connection.');b=new Uint8Array(await r.arrayBuffer());await sPut(k,b)}
@@ -1275,4 +1171,60 @@ applyLayout();applyTheme();buildKB();meas();render();rtabs();applyFont();paintSt
 addEventListener('resize',()=>{setTimeout(render,100);if(S.lay==='auto')applyLayout()});
 initStore().then(()=>{if(S.pre&&SD.ready)ensurePy().catch(()=>{})});
 
-</script></body></html>
+</script><style>
+#vw{position:fixed;z-index:9999;display:none;flex-direction:column;background:#111a22;color:#fff;box-shadow:0 0 14px #0008}
+#vw.full{inset:0}#vw.split{left:0;right:0;bottom:0;height:50vh}#vw.mini{right:8px;bottom:8px;width:62vw;height:40vw;min-height:200px}
+#vw header{display:flex;gap:4px;padding:4px}#vw header button,#pb button{padding:8px 10px;background:#24384a;color:#fff;border:0;border-radius:6px}
+#vb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#vb iframe{width:100%;height:100%;border:0;background:#fff}#vb canvas{width:100%;display:block;margin-bottom:6px}
+#pb{position:fixed;inset:20% 5% auto;z-index:10000;display:none;background:#111a22;padding:10px;border-radius:10px}#pb textarea{width:100%;height:140px;margin-bottom:6px;box-sizing:border-box}
+</style>
+<div id="vw"><header><button data-m="mini">Mini</button><button data-m="split">Split</button><button data-m="full">Full</button><button id="vx">Close</button></header><div id="vb"></div></div>
+<div id="pb"><textarea placeholder="Long press here, then Paste"></textarea><button id="pok">Insert</button> <button id="pno">Cancel</button></div>
+<input type="file" id="pdfin" accept="application/pdf" hidden>
+<script>
+(()=>{
+const q=s=>document.querySelector(s),vw=q('#vw'),vb=q('#vb'),pb=q('#pb'),ta=pb.querySelector('textarea');
+let job=0;
+function mode(m){vw.className=m;vw.style.display='flex';document.body.style.height=m==='split'?'50vh':''}
+function open(node,m){job++;vb.replaceChildren(...(node?[node]:[]));mode(m)}
+function close(){job++;vb.replaceChildren();vw.style.display='none';document.body.style.height=''}
+function frame(set){const f=document.createElement('iframe');set(f);return f}
+function html(){open(frame(f=>{f.sandbox='allow-scripts allow-forms allow-modals';f.srcdoc=T().t}),'split')}
+function youtube(){
+  const u=prompt('YouTube link');if(!u)return;
+  const m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+  if(!m)return toast('Not a YouTube video link');
+  open(frame(f=>{f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.src='https://www.youtube.com/embed/'+m[1]+'?playsinline=1'}),'mini');
+}
+const lib='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const load=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=lib+'pdf.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+q('#pdfin').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  open(null,'full');const id=job;
+  try{
+    await load();pdfjsLib.GlobalWorkerOptions.workerSrc=lib+'pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    for(let i=1;i<=pdf.numPages&&id===job;i++){
+      const p=await pdf.getPage(i),v=p.getViewport({scale:1.6}),c=document.createElement('canvas');
+      c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+      if(id===job)vb.append(c);
+    }
+  }catch(x){toast('Could not open the PDF')}
+};
+const put=x=>{const[s,e]=rg();rep(s,e,x.replace(/\r\n?/g,'\n'))};
+async function clipin(){
+  try{const x=await navigator.clipboard.readText();if(x)return put(x)}catch(e){}
+  ta.value='';pb.style.display='block';ta.focus();
+}
+['paste','keydown','beforeinput','input'].forEach(t=>ta.addEventListener(t,e=>e.stopPropagation()));
+q('#pok').onclick=()=>{if(ta.value)put(ta.value);pb.style.display='none'};
+q('#pno').onclick=()=>pb.style.display='none';
+vw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+q('#vx').onclick=close;
+const ref=q('button[data-a="layout"]');
+[['View as HTML',html],['YouTube',youtube],['Open PDF',()=>q('#pdfin').click()],['Paste from phone',clipin]].forEach(([n,fn],i)=>{
+  const b=document.createElement('button');b.dataset.a='x'+i;b.textContent=n;b.addEventListener('click',fn);ref.before(b);
+});
+})();
+</script>
+</body></html>
